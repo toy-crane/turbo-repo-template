@@ -27,7 +27,8 @@ export interface ChatSession {
   stop: () => Promise<void>;
 }
 
-function textOfMessage(message: UIMessage): string {
+/** A message's own words, without the parts that are not text. */
+export function textOfMessage(message: UIMessage): string {
   return message.parts
     .filter((part) => part.type === "text")
     .map((part) => part.text)

@@ -4,13 +4,6 @@ import { useAppTheme } from "@/core/theme/app-theme-bridge";
 import { ProfileOnboardingProvider } from "@/features/auth/state/profile-onboarding";
 
 /**
- * The onboarding stack.
- *
- * Both screens show the same native header shell, so their content starts at
- * the same height. The nickname screen is the root and hides the back control;
- * the account id screen uses that control to return to the nickname.
- */
-/**
  * Anchors the stack to the first screen, so a restored navigation state that
  * points at the account id still has the nickname beneath it. The draft lives
  * in memory, so reopening the app starts at the nickname either way; this is
@@ -18,6 +11,13 @@ import { ProfileOnboardingProvider } from "@/features/auth/state/profile-onboard
  */
 export const unstable_settings = { anchor: "nickname" };
 
+/**
+ * The onboarding stack.
+ *
+ * Both screens show the same native header shell, so their content starts at
+ * the same height. The nickname screen is the root and hides the back control;
+ * the account id screen uses that control to return to the nickname.
+ */
 export default function OnboardingLayout() {
   const { background } = useAppTheme();
 

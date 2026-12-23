@@ -8,16 +8,7 @@ const googleClientId = z
 const httpUrl = z
   .string()
   .trim()
-  .url()
-  .refine((value) => {
-    try {
-      const { protocol } = new URL(value);
-
-      return protocol === "http:" || protocol === "https:";
-    } catch {
-      return false;
-    }
-  });
+  .pipe(z.url({ protocol: /^https?$/ }));
 
 const port = z.coerce.number().int().positive().max(65_535);
 
