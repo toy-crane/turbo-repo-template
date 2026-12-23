@@ -82,37 +82,43 @@
       "sourceType": "github"
     },
     "eas-app-stores": {
-      "computedHash": "206009fa2afa3f3adc677edc1b4e9d34c8d3f30fc0596b3ef3f3a3aa151ed6c2",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "1e7f6e78962fee16491dc004a32656021c972f7f3500222b0e26a115ee3e868c",
       "skillPath": "plugins/expo/skills/eas-app-stores/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "eas-hosting": {
-      "computedHash": "6c28fc072abf873e43b0415ca7a6d2640056da3627ac4391a3234d5710a2b783",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "5066b216cdcd141a633ec1ceed5b2f2c29226686f5f80d510fa3f51c537d90ff",
       "skillPath": "plugins/expo/skills/eas-hosting/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "eas-observe": {
-      "computedHash": "9da09506af0c348dc6f16f0282fe9826cdf9174565555e34f6a1da5e0c7bc9e8",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "8dc288db9e9f7c94a645d232886a89a7401a665fc577902242c521d733c8f504",
       "skillPath": "plugins/expo/skills/eas-observe/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "eas-simulator": {
-      "computedHash": "60d1bb05b11f123c4f832fa2a950dfe792ad867bcaba1bdbc677073196e30164",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "15671d2179a1613756b1a38e53bcadbe1e5d3a6f80c751d0a513809b893a54e1",
       "skillPath": "plugins/expo/skills/eas-simulator/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "eas-update-insights": {
-      "computedHash": "e985b0ad80fcf4191b19bba9404a7690f356e93a52961228b69ccb60e8643421",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "5ac8bd82f12753309f75c231e743f89ecd9e6e2e6af1b552b7d9ce5d56edc205",
       "skillPath": "plugins/expo/skills/eas-update-insights/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "eas-workflows": {
-      "computedHash": "c660fe84860fce32ea34ce1556a87266898c32d43b92c560da634bc978b04853",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1",
       "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
@@ -125,25 +131,29 @@
       "sourceType": "github"
     },
     "expo-app-clip": {
-      "computedHash": "216afc5b5b78a6e00bd9457821c32a51669881abb0f1f36ac2bb77915b507bf2",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "d97a72838c74b1a02f91d48a13ea14b8db5f6f56d2fe31e5c5e060c49fca8e58",
       "skillPath": "plugins/expo/skills/expo-app-clip/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-brownfield": {
-      "computedHash": "94274896e85d8a69a9e2039d4e290f084c78b16d4c29e0d1b50083b43e30795d",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "8a1334116a1fd1c0bc0d3d67f1c26e4ea3d5caa795b534a8d5bb13cfa402b941",
       "skillPath": "plugins/expo/skills/expo-brownfield/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-data-fetching": {
-      "computedHash": "6e4782374fdbda8db8ef99a19cb02f19be7b994094936453a88508f5a6168964",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "bda9f3549d963b6c518f1c34646b55cc1ec751ed69c128356b7ecb2f371d6c94",
       "skillPath": "plugins/expo/skills/expo-data-fetching/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-dev-client": {
-      "computedHash": "9a0cc41c916cc7b95efc8e32af1b8c42605d3eca3e5b3c6a9f77aa81456a4e6c",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "e04d875eff8cbe80ff8179179eea3ed82865c9dbb9eb3172c831dcb4d94e632c",
       "skillPath": "plugins/expo/skills/expo-dev-client/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
@@ -156,44 +166,44 @@
       "sourceType": "github"
     },
     "expo-dom": {
-      "computedHash": "e21da4e56882231ea1a889220ae524036304f5b0a15bbf93f71ac39eb24c604b",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "5f1a8d6723e2cf30cb080cdfccf5e828f3d2791ec2948629ac52372cd51f1f95",
       "skillPath": "plugins/expo/skills/expo-dom/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-examples": {
-      "computedHash": "a742a956fe72636f87fdd6c9f65babf1322897aeaad875d85ecf309c2652694c",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "dfbc498b72eefb9a7baebbef4965b9cd8292f46c581b602d59012b88e92cf668",
       "skillPath": "plugins/expo/skills/expo-examples/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-module": {
-      "computedHash": "9895455b5540d28c9a62de154c78a476b90c0bba1e7a8bda401cb8c37664a46b",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "5bb6039b1d5d6b6ba9639ad992fb18e3d837c46f287036e649ecfcf1088af916",
       "skillPath": "plugins/expo/skills/expo-module/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-native-ui": {
-      "computedHash": "c45223566a6768679f7fe98ceb7e4f365e11a821796a67a3b9fd03f641dbaec8",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "6f2514b968534810bbabec5003d7ff9caa8553385e19fe6d6a7685ab5882e744",
       "skillPath": "plugins/expo/skills/expo-native-ui/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-project-structure": {
-      "computedHash": "86ec7a18d5b845f81ec0db5c78461f5dd0dadc74ee8119c10d77c74bb89cbf9b",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "04c927facb55e9983bb26451f4fa6acbde2b97650c6566942c223be4766a308d",
       "skillPath": "plugins/expo/skills/expo-project-structure/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-router": {
-      "computedHash": "a013acf8e42457e7daa6128de71682639e129f1a0d11c1a7826a37762c739999",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "ee023d92fdf52f8ddf50c267b72e453e592249110e9ad262ed186248bc296199",
       "skillPath": "plugins/expo/skills/expo-router/SKILL.md",
-      "source": "expo/skills",
-      "sourceType": "github"
-    },
-    "expo-skill-feedback": {
-      "computedHash": "7a6767e7f82f7e2efdad025234d91add7e7d6b8ce772e1d8aaca2747e9276fc7",
-      "skillPath": "plugins/expo/skills/expo-skill-feedback/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
@@ -204,26 +214,23 @@
       "source": "toy-crane/skills",
       "sourceType": "github"
     },
-    "expo-tailwind-setup": {
-      "computedHash": "70819e64b3bb3c5380e80a2d6704fbc9121789915d248a3768b4324b11b2481d",
-      "skillPath": "plugins/expo/skills/expo-tailwind-setup/SKILL.md",
-      "source": "expo/skills",
-      "sourceType": "github"
-    },
     "expo-ui": {
-      "computedHash": "0db47eda4bd3459366259a6e23e1b9009f76a00def68acadd2beacb1c2c227a3",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "7314eef4d38959d0223f70ed05df364ef67b976dc181fa223cc482af338bc3d2",
       "skillPath": "plugins/expo/skills/expo-ui/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-upgrade": {
-      "computedHash": "3201dce73c97de9c747db0c9c97dcdb30d09d70322561bfadac558a46fc1062b",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "0fbe476e00eec104a22b593f6da3fd1c7b2f30ee3e110a29631d02503c955b20",
       "skillPath": "plugins/expo/skills/expo-upgrade/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
     },
     "expo-web-to-native": {
-      "computedHash": "055eb7b2e120374eafe40b36efbe032387e7837d828591b9c50a87329b4ba2dc",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "65528c78dbfdd32470b4f7f68960fd3545e6589d381c04fab44876466dd7c9d8",
       "skillPath": "plugins/expo/skills/expo-web-to-native/SKILL.md",
       "source": "expo/skills",
       "sourceType": "github"
