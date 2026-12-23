@@ -550,6 +550,7 @@ export function ChatPanel({
               onContentSizeChange={resizeInput}
               onSubmitEditing={send}
               placeholder="메시지를 입력하세요"
+              placeholderTextColorClassName="accent-field-placeholder"
               ref={inputRef}
               returnKeyType="send"
               style={{ height: inputHeight, maxHeight: INPUT_MAX_HEIGHT }}
