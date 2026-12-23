@@ -48,6 +48,7 @@ import {
 import {
   createSessionContext,
   readMobileEnvFile,
+  requireApiEnvironment,
   requireSupabase,
   type SessionContext,
   type SessionIo,
@@ -1049,6 +1050,8 @@ export async function startSession({
     });
 
   mobileEnvironmentForSlot(0);
+
+  requireApiEnvironment(context, fixedAi);
 
   // Which API entry runs is part of the session's identity: switching between
   // the real and the fixed answers has to restart it, not reuse it.
