@@ -17,7 +17,7 @@
 - React Native UI 안에서 `@expo/ui`의 `Icon` 하나를 쓰기 위해 별도 `Host`를 만들지 않는다. 반대로 `@expo/ui`의 `Host` 안에 프로젝트 `Icon`이나 `SymbolView`를 삽입하지 않는다.
 - 네이티브 셸과 `@expo/ui`에서는 플랫폼별 심벌의 세부 모양이 다른 것을 허용한다. React Native UI의 프로젝트 `Icon`은 두 플랫폼에서 같은 모양을 유지한다. 어느 쪽이든 의미와 접근성 라벨은 플랫폼 사이에서 동일하다.
 - 한 화면에서 여러 범용 SVG 아이콘 세트를 섞지 않는다. 프로젝트 `Icon`이 라이브러리 이름, 크기와 색상 매핑을 소유한다.
-- `@expo/material-symbols`는 `Stack.Toolbar` 버튼과 `@expo/ui`가 그리는 메뉴 항목에만 쓴다. React Native UI의 아이콘은 프로젝트 `Icon`이 계속 소유한다.
+- `@expo/material-symbols`는 `Stack.Toolbar` 버튼 전용이다. React Native UI의 아이콘은 프로젝트 `Icon`이 계속 소유한다.
 - 툴바 아이콘의 한쪽 플랫폼을 비워 두지 않는다. Android에서 이미지 소스가 없는 `Stack.Toolbar.Button`은 작게 그려지는 것이 아니라 아무것도 그리지 않는다.
 - Android 툴바에는 폭을 안정적으로 정할 수 없는 React Native 뷰를 넣지 않는다.
 - 아이콘 색상은 적용되는 표면의 시맨틱 색상을 사용한다. 네이티브 탭의 선택·비선택 색상과 애니메이션은 탭 컴포넌트가 소유한다.
