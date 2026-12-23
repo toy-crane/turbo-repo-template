@@ -1,7 +1,12 @@
 import { gcm } from "@noble/ciphers/aes.js";
 import { bytesToHex, hexToBytes } from "@noble/ciphers/utils.js";
 import { getRandomBytes } from "expo-crypto";
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
+import {
+  AFTER_FIRST_UNLOCK,
+  deleteItemAsync,
+  getItemAsync,
+  setItemAsync,
+} from "expo-secure-store";
 import Storage from "expo-sqlite/kv-store";
 
 const KEY_BYTES = 32;
@@ -18,12 +23,35 @@ function keyAlias(name: string): string {
   return `supabase-session-key-${name.replace(/[^\w.-]/g, "_")}`;
 }
 
-async function encrypt(name: string, value: string): Promise<string> {
+/**
+ * The key that encrypts this session, made the first time one is saved.
+ *
+ * It stays the same for as long as the session does. A new key for every save
+ * would have to replace the old one before the new ciphertext lands, and an app
+ * killed in between would hold a session nothing can open.
+ */
+async function readOrCreateKey(name: string): Promise<Uint8Array> {
+  const stored = await getItemAsync(keyAlias(name));
+
+  if (stored) {
+    return hexToBytes(stored);
+  }
+
   const key = getRandomBytes(KEY_BYTES);
+
+  await setItemAsync(keyAlias(name), bytesToHex(key), {
+    // A refresh can finish just after the screen locks. The default would
+    // refuse the key then, and the new refresh token would be lost.
+    keychainAccessible: AFTER_FIRST_UNLOCK,
+  });
+
+  return key;
+}
+
+async function encrypt(name: string, value: string): Promise<string> {
+  const key = await readOrCreateKey(name);
   const nonce = getRandomBytes(NONCE_BYTES);
   const ciphertext = gcm(key, nonce).encrypt(new TextEncoder().encode(value));
-
-  await setItemAsync(keyAlias(name), bytesToHex(key));
 
   return `${bytesToHex(nonce)}.${bytesToHex(ciphertext)}`;
 }
@@ -50,21 +78,39 @@ async function decrypt(name: string, stored: string): Promise<string | null> {
   }
 }
 
+let lastCall: Promise<unknown> = Promise.resolve();
+
+/**
+ * Runs one storage call at a time. The key and the ciphertext live in two
+ * places, and Supabase does not wait for one call before starting the next, so
+ * a sign-out could otherwise delete the key a save is about to use.
+ */
+function inTurn<T>(call: () => Promise<T>): Promise<T> {
+  const result = lastCall.then(call, call);
+
+  lastCall = result;
+
+  return result;
+}
+
 /**
  * Session storage that keeps the persisted Supabase session encrypted at rest.
  * Supabase awaits these methods, so returning promises is supported.
  */
 export const secureSessionStorage = {
-  getItem: async (key: string): Promise<string | null> => {
-    const stored = await Storage.getItem(key);
+  getItem: (key: string): Promise<string | null> =>
+    inTurn(async () => {
+      const stored = await Storage.getItem(key);
 
-    return stored ? decrypt(key, stored) : null;
-  },
-  removeItem: async (key: string): Promise<void> => {
-    await Storage.removeItem(key);
-    await deleteItemAsync(keyAlias(key));
-  },
-  setItem: async (key: string, value: string): Promise<void> => {
-    await Storage.setItem(key, await encrypt(key, value));
-  },
+      return stored ? decrypt(key, stored) : null;
+    }),
+  removeItem: (key: string): Promise<void> =>
+    inTurn(async () => {
+      await Storage.removeItem(key);
+      await deleteItemAsync(keyAlias(key));
+    }),
+  setItem: (key: string, value: string): Promise<void> =>
+    inTurn(async () => {
+      await Storage.setItem(key, await encrypt(key, value));
+    }),
 };

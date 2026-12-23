@@ -812,8 +812,9 @@ Expo는 접두사가 붙은 값만 번들에 넣습니다. 접두사가 없는 �
 ### 세션 저장 위치
 
 로그인 세션은 디스크에 저장하기 전에 암호화합니다.
-쓸 때마다 AES-256-GCM 키를 만들고 암호문은 앱의 SQLite 저장소에 둡니다.
-키는 iOS keychain과 Android keystore를 사용하는 `expo-secure-store`에 저장합니다.
+암호문은 앱의 SQLite 저장소에 둡니다.
+AES-256-GCM 키는 로그인할 때 한 번 만들고, iOS keychain과 Android keystore를 사용하는 `expo-secure-store`에 저장합니다.
+로그아웃하면 암호문과 키를 함께 지웁니다.
 값이 변조되었거나 읽을 수 없으면 세션이 없는 것으로 처리합니다.
 앱은 사용할 수 없는 상태로 실패하는 대신 사용자에게 다시 로그인을 요청합니다.
 
