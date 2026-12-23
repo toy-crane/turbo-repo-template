@@ -1,0 +1,32 @@
+# 설명: 새 사용자가 이메일로 가입하고 첫 AI 답변을 받는다
+# 계정: 새 주소
+# AI: 고정
+appId: ${APP_ID}
+---
+- runFlow: ../flows/open-signed-out.yaml
+- runFlow: ../flows/sign-in.yaml
+
+- assertVisible: "닉네임을 정해 주세요"
+- tapOn:
+    id: "onboarding-nickname"
+- inputText: "tester"
+- tapOn: "다음"
+- assertVisible: "사용할 수 있는 아이디"
+- tapOn: "시작하기"
+
+- extendedWaitUntil:
+    visible: "새 대화"
+    timeout: 15000
+- tapOn: "새 대화"
+- tapOn:
+    id: "chat-input"
+- inputText: "hello"
+- tapOn: "보내기"
+
+# 보낸 말과 답변이 모두 화면에 있어야 한다. 답변 동작 단추는 답변이 끝나야 나온다.
+- extendedWaitUntil:
+    visible: "정해진 답변입니다.*"
+    timeout: 15000
+- assertVisible: "hello"
+- assertVisible: "답변 복사"
+- assertNotVisible: "답변을 받지 못했어요.*"

@@ -1,0 +1,9 @@
+# 설명: 설정 첫 화면
+# 계정: member
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+- openLink: ${SCHEME}://settings
+- extendedWaitUntil:
+    visible: "로그아웃"
+    timeout: 15000

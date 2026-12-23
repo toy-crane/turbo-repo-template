@@ -461,10 +461,46 @@ bun run test:integration
 둘 다 로컬 스택이 켜져 있어야 합니다.
 그래서 기본 `bun run test`에는 포함하지 않습니다.
 
+### 원하는 화면을 바로 열기
+
+`bun run dev`로 앱을 실행한 뒤, 이름을 붙인 장면을 명령 하나로 엽니다.
+필요한 시드 계정으로 로그인하는 일까지 대신합니다.
+
+```bash
+bun run dev:goto ios settings
+bun run dev:goto ios android onboarding
+```
+
+장면을 적지 않으면 전체 목록이 나옵니다.
+기기가 이미 그 계정이면 로그인을 건너뜁니다. 로그인부터 다시 하려면 `--fresh`를 붙입니다.
+새 장면은 `apps/mobile/e2e/scenes/`에 파일 하나로 추가하고, 계정 상태가 더 필요하면 `supabase/seeds/accounts.sql`에 더합니다.
+
+### 여정 테스트
+
+끊기면 안 되는 사용자 흐름을 실제 앱에서 확인합니다.
+AI 답변이 정해진 API가 필요하므로 `--fixed-ai`로 세션을 시작합니다.
+
+```bash
+bun run dev ios android --fixed-ai
+bun run e2e ios android
+bun run e2e ios first-answer
+```
+
+두 명령 모두 [Maestro](https://docs.maestro.dev/)를 사용합니다. 한 번만 설치하면 됩니다.
+
+```bash
+brew tap mobile-dev-inc/tap
+brew install mobile-dev-inc/tap/maestro
+```
+
+규칙은 [장면과 여정 테스트](docs/decisions/scenes-and-journeys.md)를 따릅니다.
+
 ## 자주 쓰는 명령
 
 ```bash
 bun run dev ios
+bun run dev:goto ios settings
+bun run e2e ios
 bun run dev:status
 bun run dev:stop
 bun run build

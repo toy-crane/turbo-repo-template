@@ -1,0 +1,20 @@
+# 로그인 기록을 지우고 이 worktree의 Metro에 연결해 로그인 화면까지 연다.
+appId: ${APP_ID}
+---
+# 앱을 먼저 켜면 개발 빌드의 서버 목록이 뜨는 동안 링크가 무시된다. 끈 채로 링크를 연다.
+- stopApp
+- clearState
+- clearKeychain
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible: "이메일로 계속하기|Continue"
+    timeout: 120000
+# 개발 빌드에만 나오는 안내를 닫는다.
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn: "Continue"
+      - swipe:
+          direction: DOWN
+- assertVisible: "이메일로 계속하기"

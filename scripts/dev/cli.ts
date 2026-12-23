@@ -37,6 +37,7 @@ async function main(): Promise<void> {
   const result = await startSession({
     clear: command.clear,
     cwd: directory,
+    fixedAi: command.fixedAi,
     io,
     platforms: command.platforms,
   });

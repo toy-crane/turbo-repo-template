@@ -94,6 +94,8 @@ class SessionDiedError extends Error {}
 export interface StartInput {
   clear: boolean;
   cwd: string;
+  /** Start the API whose AI answers are fixed. */
+  fixedAi: boolean;
   io: SessionIo;
   /** Ordered and de-duplicated; the order is the start order. */
   platforms: Platform[];
@@ -994,6 +996,7 @@ function aggregateFailure(
 export async function startSession({
   clear,
   cwd,
+  fixedAi,
   io,
   platforms,
 }: StartInput): Promise<StartResult> {
@@ -1047,6 +1050,14 @@ export async function startSession({
 
   mobileEnvironmentForSlot(0);
 
+  // Which API entry runs is part of the session's identity: switching between
+  // the real and the fixed answers has to restart it, not reuse it.
+  const sessionFingerprintForSlot = (slot: number) =>
+    mobileEnvironmentFingerprint({
+      ...mobileEnvironmentForSlot(slot),
+      ...(fixedAi ? { DEV_SESSION_FIXED_AI: "1" } : {}),
+    });
+
   const logs = sessionLogs(context);
   const metroCache = worktreeMetroPaths(
     context.paths,
@@ -1064,7 +1075,7 @@ export async function startSession({
     drivers,
     runnable,
     io,
-    (slot) => mobileEnvironmentFingerprint(mobileEnvironmentForSlot(slot)),
+    sessionFingerprintForSlot,
     previousMetroInputFingerprint === currentMetroInputFingerprint,
     clear
   );
@@ -1085,8 +1096,7 @@ export async function startSession({
   const metro = metroPort(allocation.slot);
   const api = apiPort(allocation.slot);
   const mobileEnvironment = mobileEnvironmentForSlot(allocation.slot);
-  const environmentFingerprint =
-    mobileEnvironmentFingerprint(mobileEnvironment);
+  const environmentFingerprint = sessionFingerprintForSlot(allocation.slot);
   const env: Record<string, string> = {
     ...(process.env as Record<string, string>),
     ...mobileEnvironment,
@@ -1174,7 +1184,12 @@ export async function startSession({
       argv: [
         process.execPath,
         "--hot",
-        join(context.apiDirectory, "src", "index.ts"),
+        join(
+          context.apiDirectory,
+          "src",
+          // Journey tests need the same server with a fixed AI answer.
+          fixedAi ? "fixed-ai.ts" : "index.ts"
+        ),
       ],
       cwd: context.apiDirectory,
       env: { ...env, BUN_PORT: String(api) },

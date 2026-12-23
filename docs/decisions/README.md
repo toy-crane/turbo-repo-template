@@ -41,6 +41,7 @@
 - [모바일 Expo 의존성 호환](mobile-expo-dependency-compatibility.md) — 모바일 Expo 또는 네이티브 패키지 버전, 호환 검사와 버전 예외를 변경할 때 읽는다.
 - [모바일 라우팅 타입 안전성](mobile-routing-type-safety.md) — Expo Router 경로 타입, 내부 경로 표기 또는 경로 타입 생성 검사를 변경할 때 읽는다.
 - [모바일 원격 데이터 상태](mobile-remote-data.md) — 모바일에서 Supabase 원격 데이터의 조회, 캐시, 데이터 변경 또는 비동기 상태 관리를 변경할 때 읽는다.
+- [장면과 여정 테스트](scenes-and-journeys.md) — `dev:goto` 장면, 시드 계정, Maestro 여정 테스트 또는 고정 AI 답변을 추가하거나 바꿀 때 읽는다.
 - [모바일 테스트와 런타임 검증](mobile-testing-and-verification.md) — 모바일 테스트 계층, `agent-device`, E2E 또는 에이전트 연동 방식을 변경할 때 읽는다.
 
 ## 모바일 화면 표현

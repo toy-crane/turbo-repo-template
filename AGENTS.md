@@ -55,10 +55,17 @@
 
 # 인증 확인
 
-- 로컬 이메일 코드 로그인으로 확인한다. 앱에서 코드를 요청한 뒤 `bun run auth:otp -- --email <이번 실행에만 쓸 주소>`로 코드를 읽어 화면에 입력한다.
+- 로그인한 화면을 볼 때는 `bun run dev:goto <ios|android> <장면>`으로 바로 연다. 장면 없이 실행하면 목록이 나온다. 맞는 장면이 없으면 `apps/mobile/e2e/scenes/`에 추가한다.
+- 로그인 화면 자체를 확인할 때는 로컬 이메일 코드 로그인을 쓴다. 앱에서 코드를 요청한 뒤 `bun run auth:otp -- --email <이번 실행에만 쓸 주소>`로 코드를 읽어 화면에 입력한다.
 - 화면 검증은 `agent-device` 한 세션에서 앱 열기부터 로그아웃까지 이어서 진행하고 끝나면 세션을 닫는다.
 - 관리자 API, `service_role`, 고정 JWT, 세션 주입으로 로그인을 대신하지 않는다. 이런 방법은 실제 인증 화면과 RLS 경로를 지나가지 않는다.
 - 자세한 절차는 `README.md`의 "로컬 이메일 로그인 확인"을 따른다.
+
+# 여정 테스트
+
+- 사용자 흐름을 바꾸면 `bun run dev <ios|android> --fixed-ai`로 세션을 시작하고 `bun run e2e <ios|android>`로 여정을 확인한다.
+- 여정이 실패하면 앱을 고친다. 통과시키려고 `apps/mobile/e2e/journeys/`를 고치지 않는다. 약속이 바뀌어 고쳐야 하면 먼저 사용자에게 확인받는다.
+- 규칙은 [장면과 여정 테스트](docs/decisions/scenes-and-journeys.md)를 따른다.
 
 # 커밋 정책
 

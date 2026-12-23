@@ -1,0 +1,17 @@
+# 로그인 화면에서 EMAIL 주소로 코드를 받아 로그인한다. 도착하는 화면은 계정의 상태에 따라 다르다.
+appId: ${APP_ID}
+---
+- tapOn: "이메일로 계속하기"
+- tapOn:
+    id: "sign-in-email"
+- inputText: ${EMAIL}
+- evalScript: ${output.requestedAt = Date.now()}
+- tapOn: "인증 코드 받기"
+- assertVisible: "코드를 입력해 주세요"
+- runScript: read-code.js
+# Android는 이 칸의 id를 내보내지 않아 두 플랫폼이 함께 쓰는 접근성 이름으로 찾는다.
+- tapOn: "인증 코드.*"
+- inputText: ${output.code}
+- extendedWaitUntil:
+    notVisible: "코드를 입력해 주세요"
+    timeout: 15000

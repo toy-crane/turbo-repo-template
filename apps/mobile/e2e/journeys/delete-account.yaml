@@ -1,0 +1,25 @@
+# 설명: 사용자가 계정을 삭제하면 기록이 사라지고 처음부터 다시 가입하게 된다
+# 계정: leaving
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+# 홈의 설정 단추는 개발 빌드의 도구 단추에 가려진다. 앱 링크로 연다.
+- openLink: ${SCHEME}://settings
+- tapOn: "프로필"
+- scrollUntilVisible:
+    element: "계정 삭제"
+    direction: DOWN
+- tapOn: "계정 삭제"
+- assertVisible: "계정을 삭제할까요?"
+- tapOn:
+    text: "계정 삭제|삭제"
+    index: 0
+- extendedWaitUntil:
+    visible: "이메일로 계속하기"
+    timeout: 30000
+
+# 같은 주소로 다시 들어오면 예전 프로필이 없어야 한다.
+- runFlow: ../flows/sign-in.yaml
+- extendedWaitUntil:
+    visible: "닉네임을 정해 주세요"
+    timeout: 15000

@@ -1,0 +1,6 @@
+# 설명: 온보딩을 마친 사용자의 홈
+# 계정: member
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+- assertVisible: "새 대화"

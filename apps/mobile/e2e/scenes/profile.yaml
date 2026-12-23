@@ -1,0 +1,9 @@
+# 설명: 프로필을 고치는 화면
+# 계정: member
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+- openLink: ${SCHEME}://settings/profile
+- extendedWaitUntil:
+    visible: "계정 삭제"
+    timeout: 15000

@@ -8,11 +8,13 @@ describe("parseDevCommand", () => {
   test("플랫폼 인수를 명령으로 바꾼다", () => {
     expect(parseDevCommand(["ios"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios"],
     });
     expect(parseDevCommand(["android"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["android"],
     });
@@ -21,11 +23,13 @@ describe("parseDevCommand", () => {
   test("플랫폼 여러 개를 적은 순서대로 담는다", () => {
     expect(parseDevCommand(["ios", "android"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios", "android"],
     });
     expect(parseDevCommand(["android", "ios"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["android", "ios"],
     });
@@ -34,6 +38,7 @@ describe("parseDevCommand", () => {
   test("같은 플랫폼을 두 번 적으면 하나로 합친다", () => {
     expect(parseDevCommand(["ios", "ios"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios"],
     });
@@ -42,6 +47,7 @@ describe("parseDevCommand", () => {
   test("bun run이 넣는 `--` 구분자는 무시한다", () => {
     expect(parseDevCommand(["--", "ios"])).toEqual({
       clear: false,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios"],
     });
@@ -50,13 +56,24 @@ describe("parseDevCommand", () => {
   test("--clear는 위치와 관계없이 Metro 초기화 요청으로 바꾼다", () => {
     expect(parseDevCommand(["ios", "--clear"])).toEqual({
       clear: true,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios"],
     });
     expect(parseDevCommand(["--clear", "ios", "android"])).toEqual({
       clear: true,
+      fixedAi: false,
       kind: "start",
       platforms: ["ios", "android"],
+    });
+  });
+
+  test("--fixed-ai는 정해진 AI 답변을 주는 API 요청으로 바꾼다", () => {
+    expect(parseDevCommand(["--fixed-ai", "android"])).toEqual({
+      clear: false,
+      fixedAi: true,
+      kind: "start",
+      platforms: ["android"],
     });
   });
 
