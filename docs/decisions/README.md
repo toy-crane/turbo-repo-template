@@ -22,9 +22,9 @@
 ## 서버
 
 - [AI 서버 경계](ai-server-boundary.md) — AI API의 런타임, 배포 위치, 호출 주체 또는 인증 요구를 변경할 때 읽는다.
-- [Hono 코드 구조](hono-code-architecture.md) — Hono 기능 경계, 라우트 조립, 폴더 구조 또는 import 경계를 변경할 때 읽는다.
+- [Hono 코드 구조](hono-code-architecture.md) — Hono 기능 경계, 라우트 조립, 요청 검증, 앱과의 RPC 타입 또는 테스트 환경을 변경할 때 읽는다.
 - [AI 채팅 프로토콜](ai-chat-protocol.md) — AI 요청 경로, 스트리밍 응답 형식, 모바일 채팅 상태 또는 AI SDK UI message 사용 방식을 변경할 때 읽는다.
-- [AI 모델 라우팅](ai-model-routing.md) — AI Gateway, 모델 제공자, 모델 식별자 또는 provider fallback 방식을 변경할 때 읽는다.
+- [AI 모델 라우팅](ai-model-routing.md) — 모델 제공자, 모델 이름, 응답 보관 또는 provider fallback 방식을 변경할 때 읽는다.
 - [계정 삭제 서버 경계](account-deletion-server-boundary.md) — 계정 삭제의 사용자 인증, 관리자 권한, 서버 런타임 또는 secret key 범위를 변경할 때 읽는다.
 
 ## 데이터베이스

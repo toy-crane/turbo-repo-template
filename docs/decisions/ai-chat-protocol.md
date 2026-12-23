@@ -5,14 +5,14 @@
 - 첫 AI API는 `POST /ai/chat`으로 제공하는 스트리밍 채팅 API다.
 - 요청과 응답은 Vercel AI SDK의 UI message 프로토콜을 사용한다.
 - Hono 서버는 `streamText()`의 결과를 `createUIMessageStreamResponse({ stream: toUIMessageStream({ stream: result.stream }) })`로 반환한다. `ai` 패키지가 내보내는 두 헬퍼를 사용하고, 결과 객체에 붙은 변환 메서드는 사용하지 않는다.
-- 모바일 앱은 `@ai-sdk/react`의 `useChat()`과 `expo/fetch`로 응답을 스트리밍한다.
+- 모바일 앱은 `@ai-sdk/react`의 `useChat()`과 `expo/fetch`로 응답을 스트리밍한다. 요청 주소와 본문 타입은 Hono RPC 클라이언트에서 가져온다. 본문에는 `messages`만 보낸다.
 - 첫 버전의 대화는 `useChat()`의 메모리 상태에만 둔다. 앱을 다시 시작하면 대화가 사라진다.
 
 ## 경계
 
 - 모바일 앱은 Supabase Auth access token을 `Authorization` 헤더에 넣는다. 서버 인증과 공개 경로의 범위는 AI 서버 경계 결정이 소유한다.
 - 대화와 메시지를 저장하는 Supabase 테이블, 지난 대화 조회 API, 스트림 재연결은 첫 범위에 포함하지 않는다.
-- 자동 테스트는 가짜 모델을 사용한 Hono 경로 테스트와 메시지 전송·응답 표시를 확인하는 모바일 컴포넌트 테스트만 둔다. 실제 모델 호출과 새 E2E 도구는 추가하지 않는다.
+- 자동 테스트는 가짜 모델을 사용한 Hono 경로 테스트, Workers 런타임의 진입점 테스트와 메시지 전송·응답 표시를 확인하는 모바일 컴포넌트 테스트만 둔다. 실제 모델 호출과 새 E2E 도구는 추가하지 않는다.
 - 구현을 마치면 Development Build에서 iOS와 Android의 메시지 전송과 스트리밍 응답을 각각 한 번 확인한다.
 - 이 결정은 모델 제공자와 모델, system prompt, 도구와 사용량 제한을 정하지 않는다.
 - Expo Web은 지원하지 않으며 iOS와 Android의 `expo/fetch` 동작만 검증한다.
@@ -27,7 +27,7 @@ Vercel AI SDK의 UI message 프로토콜은 텍스트뿐 아니라 추론, 도�
 
 - 첫 AI 기능이 대화가 아닌 한 번의 생성 요청으로 바뀔 때
 - `expo/fetch`가 iOS 또는 Android에서 UI message stream을 안정적으로 처리하지 못할 때
-- Hono나 Vercel Functions가 AI SDK 응답 스트리밍을 안정적으로 전달하지 못할 때
+- Hono나 Cloudflare Workers가 AI SDK 응답 스트리밍을 안정적으로 전달하지 못할 때
 - 클라이언트가 AI SDK UI message 프로토콜과 맞지 않는 별도 실시간 프로토콜을 사용하게 될 때
 - 앱을 다시 시작하거나 다른 기기에서 지난 대화를 이어서 볼 필요가 생길 때
 - 채팅 흐름이 복잡해져 현재의 경로·컴포넌트 테스트로 회귀를 충분히 막지 못할 때
