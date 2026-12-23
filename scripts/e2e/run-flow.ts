@@ -10,7 +10,12 @@ import {
 } from "../dev/session/context";
 import { apiPort, metroPort } from "../dev/slots";
 import { readState } from "../dev/state";
-import { restoreSeedAccounts, seedEmail } from "./accounts";
+import {
+  isSessionOpen,
+  readNewestSession,
+  restoreSeedAccounts,
+  seedEmail,
+} from "./accounts";
 import type { FlowFile } from "./flow-files";
 import { readLogin, writeLogin } from "./logins";
 import { runMaestro } from "./maestro";
@@ -107,26 +112,33 @@ export async function runFlow({
         SCHEME: context.project.scheme,
       },
     });
+  const session = readLogin(loginsPath, device);
   const reusable =
     mayReuseLogin &&
     userId !== undefined &&
-    readLogin(loginsPath, device) === userId;
+    session !== undefined &&
+    (await isSessionOpen(session, userId));
 
   // Forgotten before the run, so an interrupted one never leaves a record that
   // describes a login the device no longer has.
   writeLogin(loginsPath, device, undefined);
 
-  let passed = run(reusable);
+  if (reusable && run(true)) {
+    writeLogin(loginsPath, device, session);
 
-  // Somebody may have signed out by hand since the record was written. The
-  // first attempt only cost a few seconds, so start over from the login screen.
-  if (!passed && reusable) {
-    await restoreSeedAccounts(context.git.worktreePath);
-    passed = run(false);
+    return true;
   }
 
-  if (passed && mayReuseLogin) {
-    writeLogin(loginsPath, device, userId);
+  // The app's data may be gone while its session is still open on the server.
+  // That attempt only cost a few seconds, so start over from the login screen.
+  if (reusable) {
+    await restoreSeedAccounts(context.git.worktreePath);
+  }
+
+  const passed = run(false);
+
+  if (passed && mayReuseLogin && userId) {
+    writeLogin(loginsPath, device, await readNewestSession(userId));
   }
 
   return passed;
