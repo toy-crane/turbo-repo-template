@@ -1,4 +1,4 @@
-import { expect, jest, test } from "@jest/globals";
+import { beforeEach, expect, jest, test } from "@jest/globals";
 import { screen } from "@testing-library/react-native";
 import { openURL } from "expo-linking";
 
@@ -11,6 +11,10 @@ jest.mock("expo-linking", () => ({
 }));
 
 const mockOpenURL = jest.mocked(openURL);
+
+beforeEach(() => {
+  mockOpenURL.mockClear();
+});
 
 async function renderAnswer(markdown = "답변") {
   await renderWithProviders(
@@ -54,11 +58,21 @@ test("링크를 누르면 운영체제의 링크 열기로 보낸다", async () 
 
 test("열지 못한 주소가 화면을 무너뜨리지 않는다", async () => {
   mockOpenURL.mockRejectedValueOnce(new Error("no handler"));
-  const answer = await renderAnswer("[문서](weird://nothing)");
+  const answer = await renderAnswer("[메일](mailto:help@example.com)");
 
   expect(() =>
-    answer.props.onLinkPress({ url: "weird://nothing" })
+    answer.props.onLinkPress({ url: "mailto:help@example.com" })
   ).not.toThrow();
+});
+
+test("웹과 메일 주소가 아닌 링크는 열지 않는다", async () => {
+  const answer = await renderAnswer("[전화](tel:112)");
+
+  for (const url of ["tel:112", "sms:112", "other-app://pay", "/relative"]) {
+    answer.props.onLinkPress({ url });
+  }
+
+  expect(mockOpenURL).not.toHaveBeenCalled();
 });
 
 // The renderer ships light-mode colours and has no colour scheme of its own, so
