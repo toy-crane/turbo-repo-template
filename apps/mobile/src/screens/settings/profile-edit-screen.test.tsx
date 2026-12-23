@@ -1,5 +1,5 @@
 import { beforeEach, expect, jest, test } from "@jest/globals";
-import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -260,15 +260,9 @@ function ProfileEditHarness({ onSaved }: { onSaved?: () => void }) {
   );
 }
 
-async function renderEditor({
-  onSaved,
-  queryClient = createTestQueryClient(),
-}: {
-  onSaved?: () => void;
-  queryClient?: QueryClient;
-} = {}) {
+async function renderEditor({ onSaved }: { onSaved?: () => void } = {}) {
   const view = await renderWithProviders(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <ProfileEditHarness onSaved={onSaved} />
     </QueryClientProvider>
   );
@@ -788,12 +782,11 @@ test("계정 삭제는 화면을 옮기지 않고 그 자리에서 확인창을 
   expect(screen.getByTestId("profile-nickname").props.value).toBe("김민서");
 });
 
-test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를 지운다", async () => {
+test("확인 뒤 한 번만 삭제하고 기기 로그인을 지운다", async () => {
   const fake = resetFakeSupabase({
     profile: createProfileRow(SAVED),
     session: createFakeSession(),
   });
-  const queryClient = createTestQueryClient();
   const dialog = captureDeletionDialog();
   let finishDeletion = () => {
     // Replaced by the pending call below.
@@ -807,8 +800,7 @@ test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를
       })
   );
 
-  await renderEditor({ queryClient });
-  queryClient.setQueryData(["notes"], ["현재 사용자의 데이터"]);
+  await renderEditor();
 
   await openDeletionDialog();
   await act(() => {
@@ -836,7 +828,6 @@ test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를
     expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
   expect(fake.functions.invoke).toHaveBeenCalledTimes(1);
-  expect(queryClient.getQueryData(["notes"])).toBeUndefined();
 });
 
 test("Android는 삭제가 시작되면 진행 중임을 화면 읽기에 알린다", async () => {
@@ -924,7 +915,6 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
     profile: createProfileRow(SAVED),
     session: createFakeSession(),
   });
-  const queryClient = createTestQueryClient();
   const dialog = captureDeletionDialog();
 
   fake.functions.invoke.mockResolvedValueOnce({
@@ -932,8 +922,7 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
     error: new Error("Network request failed"),
   } as never);
 
-  await renderEditor({ queryClient });
-  queryClient.setQueryData(["notes"], ["현재 사용자의 데이터"]);
+  await renderEditor();
 
   await openDeletionDialog();
   await act(async () => {
@@ -946,7 +935,6 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
   );
   expect(screen.queryByTestId("account-deletion-notice")).toBeNull();
   expect(fake.auth.signOut).not.toHaveBeenCalled();
-  expect(queryClient.getQueryData(["notes"])).toEqual(["현재 사용자의 데이터"]);
 
   await openDeletionDialog();
   await act(async () => {
@@ -955,5 +943,4 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
 
   expect(fake.functions.invoke).toHaveBeenCalledTimes(2);
   expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-  expect(queryClient.getQueryData(["notes"])).toBeUndefined();
 });

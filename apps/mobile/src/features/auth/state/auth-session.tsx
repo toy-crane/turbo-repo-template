@@ -1,7 +1,9 @@
-import type { Session } from "@supabase/supabase-js";
+import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -22,12 +24,17 @@ import { getSupabaseClient } from "@/shared/supabase/client";
  * sign-in screen while a stored session is still loading would flash it at
  * every returning user, and rendering the app first would show protected
  * screens to someone who turns out to be signed out.
+ *
+ * `unreachable` is a session that expired while the app was away and could not
+ * be refreshed, because the server did not answer. The person is still signed
+ * in; the app just cannot act for them yet.
  */
 export type AuthStatus =
   | "checking"
   | "misconfigured"
   | "signedIn"
-  | "signedOut";
+  | "signedOut"
+  | "unreachable";
 
 export interface AuthSessionState {
   /** Only set for `misconfigured`, which the sign-in screen cannot recover from. */
@@ -42,21 +49,12 @@ const AuthSessionContext = createContext<AuthSessionState | undefined>(
 
 const SIGNED_OUT: AuthSessionState = { session: null, status: "signedOut" };
 
-/**
- * The error Supabase raises when it could not reach the server, as opposed to
- * one that means the stored session is finished. Matching on the name is how
- * Supabase itself decides whether to keep the session, so this keeps the two
- * decisions from drifting apart.
- */
-function isUnreachable(error: { name?: string }): boolean {
-  return error.name === "AuthRetryableFetchError";
-}
-
 function toState(session: Session | null): AuthSessionState {
   return session ? { session, status: "signedIn" } : SIGNED_OUT;
 }
 
 export function AuthSessionProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<AuthSessionState>({
     session: null,
     status: "checking",
@@ -81,50 +79,47 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
 
     let mounted = true;
 
-    const apply = (session: Session | null) => {
+    const apply = (next: AuthSessionState) => {
       if (mounted) {
-        setState(toState(session));
+        setState(next);
       }
     };
 
     const readStoredSession = async () => {
       const { data, error } = await auth.getSession();
 
-      if (!error) {
-        apply(data.session);
-
-        return;
-      }
-
-      // Either way the app cannot act as this user right now, so it opens the
-      // sign-in screen.
-      apply(null);
-
-      // But only a session that is actually dead gets thrown away. Supabase
-      // raises this one when it could not reach the server to refresh, and it
-      // deliberately keeps the refresh token for that case — so does this. The
-      // person opened the app offline; their credentials are fine, and auto
-      // refresh puts them back in the app once the connection returns without
-      // asking for a new code. Signing out here would destroy a working session
-      // over a dropped request, and would not even succeed: Supabase returns
-      // the same error again before it removes anything.
-      if (isUnreachable(error)) {
-        return;
-      }
-
-      await auth.signOut({ scope: "local" });
+      // Supabase keeps the session when it could not reach the server, and
+      // reports the refresh below once one succeeds. After any other error it
+      // has already removed the session itself.
+      apply(
+        isAuthRetryableFetchError(error)
+          ? { session: null, status: "unreachable" }
+          : toState(data.session)
+      );
     };
 
     readStoredSession().catch(() => {
       // Whatever went wrong, the stored session is not usable. Signing in again
       // is the recovery either way.
-      apply(null);
+      apply(SIGNED_OUT);
     });
 
     const {
       data: { subscription },
-    } = auth.onAuthStateChange((_event, session) => {
-      apply(session);
+    } = auth.onAuthStateChange((event, session) => {
+      // The read above answers for the stored session. This event repeats it,
+      // but without the error that tells an unreachable server from no session.
+      if (event === "INITIAL_SESSION") {
+        return;
+      }
+
+      // However the session ended, the next person to sign in on this device
+      // must not read what the previous one left behind.
+      if (event === "SIGNED_OUT") {
+        queryClient.clear();
+      }
+
+      apply(toState(session));
     });
 
     auth.startAutoRefresh();
@@ -143,7 +138,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       appState.remove();
       auth.stopAutoRefresh();
     };
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthSessionContext.Provider value={state}>
@@ -162,4 +157,25 @@ export function useAuthSession(): AuthSessionState {
   }
 
   return state;
+}
+
+/**
+ * Asks for the stored session again after `unreachable`.
+ *
+ * The answer arrives through the provider's subscription, like every other
+ * change to the session. Supabase answers from memory for a minute after a
+ * failed refresh, so pressing again right away changes nothing.
+ */
+export function useSessionRetry() {
+  const [isRetrying, setIsRetrying] = useState(false);
+
+  const retry = useCallback(() => {
+    setIsRetrying(true);
+    getSupabaseClient()
+      .auth.getSession()
+      .catch(() => undefined)
+      .finally(() => setIsRetrying(false));
+  }, []);
+
+  return { isRetrying, retry };
 }

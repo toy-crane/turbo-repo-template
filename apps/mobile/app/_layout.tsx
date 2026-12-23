@@ -24,7 +24,7 @@ startErrorReporting();
 
 function ThemedRootLayout() {
   const { background } = useAppTheme();
-  const { area, isRetryingProfile, problem, retryProfile } = useProtectedArea();
+  const { area, isRetrying, problem, retry } = useProtectedArea();
   const requiredUpdate = useRequiredUpdate();
 
   usePushAccount();
@@ -45,12 +45,7 @@ function ThemedRootLayout() {
   }
 
   if (area === "profileUnavailable") {
-    return (
-      <ProfileUnavailableScreen
-        isRetrying={isRetryingProfile}
-        onRetry={retryProfile}
-      />
-    );
+    return <ProfileUnavailableScreen isRetrying={isRetrying} onRetry={retry} />;
   }
 
   // The guards decide which group exists at all, so there is no screen to
