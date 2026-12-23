@@ -689,7 +689,7 @@ Worker 이름은 루트 `package.json`의 `name` 뒤에 `-api`를 붙인 값입�
    bun run --cwd apps/api deploy --secrets-file .env.production.local
    ```
 
-4. `/health`가 `{"status":"ok"}`로 답하는지 확인합니다. Sentry나 PostHog 값이 빠졌으면 실패로 답하고, 빠진 이름이 Worker 로그에 남습니다.
+4. `/health`가 `{"status":"ok"}`로 답하는지 확인합니다. 처음 배포한 직후 몇 초 동안은 주소가 준비되지 않아 404나 500이 나올 수 있으니 잠시 뒤 다시 확인하세요. Sentry나 PostHog 값이 빠졌으면 실패로 답하고, 빠진 이름이 Worker 로그에 남습니다.
 
 그다음부터는 `bun run --cwd apps/api deploy`만 실행합니다. `--dry-run`을 붙이면 배포하지 않고 빌드와 설정만 확인합니다.
 
