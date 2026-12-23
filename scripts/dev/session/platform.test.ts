@@ -21,7 +21,7 @@ function sessionContext(worktreePath: string): SessionContext {
       scheme: "example",
       slug: "example",
     },
-    supabasePort: 54_321,
+    supabasePorts: { api: 54_321, database: 54_322, mail: 54_324 },
   };
 }
 

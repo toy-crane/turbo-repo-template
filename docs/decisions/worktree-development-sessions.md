@@ -17,7 +17,7 @@
 - 로컬 Supabase 스택은 모든 worktree가 공유한다. 개발 세션 명령은 Supabase를 시작하거나 중지하거나 초기화하지 않는다.
 - Portless를 기본 개발 경로에 넣지 않는다. slot에서 실제 포트를 계산하고 개발 세션이 직접 소유한다.
 - 개발 세션이 정한 모바일 API와 Supabase 포트는 `EXPO_PUBLIC_DEV_SESSION_API_PORT`와 `EXPO_PUBLIC_DEV_SESSION_SUPABASE_PORT`로 Metro에 전달한다. 앱은 이 값이 있으면 일반 모바일 URL보다 우선한다. 세션은 포트만 정하고 호스트는 앱이 정한다.
-- 앱은 `process.env.EXPO_OS`로 자기 번들의 플랫폼을 보고 호스트를 정한다. Android는 `10.0.2.2`, 나머지는 `127.0.0.1`이다. API는 worktree slot의 포트를 사용하고 Supabase는 공유 로컬 포트 `54321`을 사용한다.
+- 앱은 `process.env.EXPO_OS`로 자기 번들의 플랫폼을 보고 호스트를 정한다. Android는 `10.0.2.2`, 나머지는 `127.0.0.1`이다. API는 worktree slot의 포트를 사용하고 Supabase는 `supabase/config.toml`에 적힌 포트를 사용한다. 세션은 API에도 같은 스택의 주소를 넘겨 `apps/api/.env.local`보다 우선하게 한다.
 - Android Emulator에는 Metro 포트만 `adb reverse`로 넘긴다. 개발 클라이언트 딥링크가 `127.0.0.1`을 담기 때문이다.
 - 실행 중인 세션은 공개 모바일 환경과 Metro 입력의 fingerprint가 모두 같을 때만 API와 Metro를 재사용한다. 하나라도 바뀌면 해당 worktree의 두 프로세스만 다시 시작하고 slot, 기기, 설치된 앱과 앱 데이터는 유지한다. 재사용 판단은 플랫폼과 무관하다.
 - API와 Metro를 다시 시작하면 그 worktree에 붙어 있던 모든 플랫폼의 앱을 다시 연결한다. 명령에 적지 않은 플랫폼도 함께 다시 연다.

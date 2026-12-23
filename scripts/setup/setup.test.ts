@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { createTemplateFixture, readFixtureFile } from "./fixture";
 import { runSetup } from "./setup";
+import { portBlock } from "./supabase-ports";
 
 function createIo(answers: string[] = []) {
   const queue = [...answers];
@@ -162,6 +163,42 @@ client_id = ""`);
   );
 
   test(
+    "로컬 Supabase 포트를 다른 앱과 겹치지 않는 대역으로 옮긴다",
+    withFixture(async (root) => {
+      await runSetup({ argv: nonInteractiveArgv, io: createIo().io, root });
+
+      const config = readFixtureFile(root, "supabase/config.toml");
+      const block = portBlock("aurora-notes");
+
+      expect(block).not.toBe(portBlock("another-app"));
+      expect(config).toContain(`port = ${block}1`);
+      expect(config).toContain(`port = ${block}2`);
+      expect(config).toContain(`shadow_port = ${block}0`);
+      expect(config).not.toContain("5432");
+    })
+  );
+
+  test(
+    "사람이 고른 로컬 Supabase 포트는 다시 설정해도 그대로 둔다",
+    withFixture(async (root) => {
+      const file = join(root, "supabase", "config.toml");
+
+      writeFileSync(
+        file,
+        readFixtureFile(root, "supabase/config.toml").replaceAll(
+          /5432(\d)/g,
+          "5600$1"
+        )
+      );
+      await runSetup({ argv: nonInteractiveArgv, io: createIo().io, root });
+
+      expect(readFixtureFile(root, "supabase/config.toml")).toContain(
+        "port = 56001"
+      );
+    })
+  );
+
+  test(
     "local database 이름과 env 파일은 건드리지 않는다",
     withFixture(async (root) => {
       const { io } = createIo();
@@ -170,7 +207,7 @@ client_id = ""`);
 
       const config = readFixtureFile(root, "supabase/config.toml");
 
-      expect(config).toContain("port = 54322");
+      expect(config).toContain('project_id = "aurora-notes"');
       expect(config).not.toContain("aurora-notes/postgres");
       expect(
         readdirSync(root).filter((entry) => entry.startsWith(".env"))

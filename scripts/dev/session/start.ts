@@ -71,6 +71,19 @@ const ALTERNATE_SCHEME_AFTER_MS = 180_000;
 const BUILD_LOCK_TIMEOUT_MS = 60 * 60 * 1000;
 
 /**
+ * The app signs in to the local stack, so the API has to verify against that
+ * same stack whatever `apps/api/.env.local` says.
+ */
+function localSupabaseForApi(context: SessionContext) {
+  const url = `http://127.0.0.1:${context.supabasePorts.api}`;
+
+  return {
+    SUPABASE_JWKS_URL: `${url}/auth/v1/.well-known/jwks.json`,
+    SUPABASE_URL: url,
+  };
+}
+
+/**
  * Metro names the platform on every bundle line. Matching that name rather
  * than any bundle activity keeps one platform's work from standing in as
  * proof that the other platform's app came up.
@@ -1038,7 +1051,7 @@ export async function startSession({
   const mobileEnvironmentForSlot = (slot: number) =>
     buildMobileEnvironment({
       fileValues,
-      ports: { api: apiPort(slot), supabase: context.supabasePort },
+      ports: { api: apiPort(slot), supabase: context.supabasePorts.api },
     });
 
   mobileEnvironmentForSlot(0);
@@ -1184,7 +1197,7 @@ export async function startSession({
         ...(fixedAi ? ["--mode", "fixed-ai"] : []),
       ],
       cwd: context.apiDirectory,
-      env,
+      env: { ...env, ...localSupabaseForApi(context) },
       logPath: logs.api,
     });
 

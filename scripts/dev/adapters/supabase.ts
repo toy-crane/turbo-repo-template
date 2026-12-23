@@ -1,59 +1,55 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const DEFAULT_API_PORT = 54_321;
+import { TOML } from "bun";
+
 const HEALTH_TIMEOUT_MS = 3000;
-const API_SECTION_PATTERN = /^\s*\[api\]\s*$/;
-const SECTION_PATTERN = /^\s*\[/;
-const PORT_PATTERN = /^\s*port\s*=\s*(\d+)/;
+
+interface PortTable {
+  port?: number;
+}
+
+export interface SupabasePorts {
+  api: number;
+  database: number;
+  mail: number;
+}
 
 /**
- * Every worktree shares one local stack, so the port comes from the committed
- * config rather than a constant that would drift the moment it is changed.
+ * Every app made from this template has its own ports, so they come from the
+ * committed config. Guessing a default would reach another app's stack, and
+ * some of these commands write to the database.
  */
-export function readSupabaseApiPort(repositoryRoot: string): number {
-  let contents = "";
+export function readSupabasePorts(repositoryRoot: string): SupabasePorts {
+  const config = TOML.parse(
+    readFileSync(join(repositoryRoot, "supabase", "config.toml"), "utf8")
+  ) as Record<"api" | "db" | "local_smtp", PortTable | undefined>;
+  const readPort = (table: keyof typeof config): number => {
+    const port = config[table]?.port;
 
-  try {
-    contents = readFileSync(
-      join(repositoryRoot, "supabase", "config.toml"),
-      "utf8"
-    );
-  } catch {
-    return DEFAULT_API_PORT;
-  }
-
-  let inApiSection = false;
-
-  for (const line of contents.split("\n")) {
-    if (API_SECTION_PATTERN.test(line)) {
-      inApiSection = true;
-      continue;
+    if (typeof port !== "number") {
+      throw new Error(
+        `supabase/config.toml의 [${table}]에서 port를 찾지 못했습니다.`
+      );
     }
 
-    if (inApiSection) {
-      if (SECTION_PATTERN.test(line)) {
-        return DEFAULT_API_PORT;
-      }
+    return port;
+  };
 
-      const match = PORT_PATTERN.exec(line);
-
-      if (match?.[1]) {
-        return Number.parseInt(match[1], 10);
-      }
-    }
-  }
-
-  return DEFAULT_API_PORT;
+  return {
+    api: readPort("api"),
+    database: readPort("db"),
+    mail: readPort("local_smtp"),
+  };
 }
 
 /**
  * A port that answers is not enough — some other program could hold it. The
  * session must not start or reset the stack, so it only looks.
  */
-export async function isSupabaseRunning(port: number): Promise<boolean> {
+export async function isSupabaseRunning(apiPort: number): Promise<boolean> {
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/auth/v1/health`, {
+    const response = await fetch(`http://127.0.0.1:${apiPort}/auth/v1/health`, {
       signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
     });
 

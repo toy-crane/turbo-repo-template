@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { readTelemetryEnv } from "../../../apps/api/src/shared/telemetry-env";
 import { type GitContext, readGitContext } from "../adapters/git";
 import { type MobileProject, readMobileProject } from "../adapters/project";
-import { isSupabaseRunning, readSupabaseApiPort } from "../adapters/supabase";
+import {
+  isSupabaseRunning,
+  readSupabasePorts,
+  type SupabasePorts,
+} from "../adapters/supabase";
 import { parseEnvFile } from "../environment";
 import { type RepositoryPaths, repositoryPaths } from "../paths";
 
@@ -18,7 +22,7 @@ export interface SessionContext {
   mobileDirectory: string;
   paths: RepositoryPaths;
   project: MobileProject;
-  supabasePort: number;
+  supabasePorts: SupabasePorts;
 }
 
 export async function createSessionContext(
@@ -33,7 +37,7 @@ export async function createSessionContext(
     mobileDirectory,
     paths: repositoryPaths(git.commonDirectory),
     project: readMobileProject(mobileDirectory),
-    supabasePort: readSupabaseApiPort(git.worktreePath),
+    supabasePorts: readSupabasePorts(git.worktreePath),
   };
 }
 
@@ -78,11 +82,11 @@ function readEnvFile(directory: string, name: string): Record<string, string> {
  * must not start, stop or reset something another worktree is using.
  */
 export async function requireSupabase(context: SessionContext): Promise<void> {
-  if (await isSupabaseRunning(context.supabasePort)) {
+  if (await isSupabaseRunning(context.supabasePorts.api)) {
     return;
   }
 
   throw new Error(
-    `로컬 Supabase가 127.0.0.1:${context.supabasePort}에서 응답하지 않습니다. 먼저 bun run db:start를 실행해 주세요.`
+    `로컬 Supabase가 127.0.0.1:${context.supabasePorts.api}에서 응답하지 않습니다. 먼저 bun run db:start를 실행해 주세요.`
   );
 }
