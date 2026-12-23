@@ -14,7 +14,8 @@ import { KeyboardController } from "react-native-keyboard-controller";
 
 import type { ChatSession } from "@/features/chat/state/use-chat-session";
 import { renderWithProviders } from "@/shared/test/render-with-providers";
-import { ChatPanel, chatLabels } from "./chat-panel";
+import { chatLabels } from "./chat-labels";
+import { ChatPanel } from "./chat-panel";
 
 const mockScrollToEnd = jest.fn<
   (options?: { animated?: boolean }) => Promise<void>

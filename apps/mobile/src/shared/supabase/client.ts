@@ -1,5 +1,3 @@
-import "react-native-url-polyfill/auto";
-
 import { getMobileEnv } from "@env";
 import type { Database } from "@repo/supabase";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";

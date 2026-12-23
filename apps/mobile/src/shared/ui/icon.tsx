@@ -1,6 +1,7 @@
 import ArrowDown from "lucide-react-native/icons/arrow-down";
 import ArrowUp from "lucide-react-native/icons/arrow-up";
 import Bookmark from "lucide-react-native/icons/bookmark";
+import Check from "lucide-react-native/icons/check";
 import Copy from "lucide-react-native/icons/copy";
 import Pencil from "lucide-react-native/icons/pencil";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
@@ -12,6 +13,7 @@ import { View } from "react-native";
 import { type ThemeColor, useThemeColor } from "./use-theme-color";
 
 const icons = {
+  available: Check,
   bookmark: Bookmark,
   close: X,
   copy: Copy,
@@ -41,6 +43,7 @@ const iconTones = {
   accentSoft: "accent-soft-foreground",
   default: "foreground",
   muted: "muted",
+  successForeground: "success-foreground",
 } as const satisfies Record<string, ThemeColor>;
 
 export type IconName = keyof typeof icons;

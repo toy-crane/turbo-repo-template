@@ -37,7 +37,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { ChatSession } from "@/features/chat/state/use-chat-session";
+import {
+  type ChatSession,
+  textOfMessage,
+} from "@/features/chat/state/use-chat-session";
 import { Icon } from "@/shared/ui/icon";
 import { AssistantMessage } from "./assistant-message";
 import { chatLabels } from "./chat-labels";
@@ -47,9 +50,6 @@ import { useEnteringMessage } from "./use-entering-message";
 import { useLateAnswer } from "./use-late-answer";
 import { UserMessage } from "./user-message";
 import { WaitingAnswer } from "./waiting-answer";
-
-// biome-ignore lint/performance/noBarrelFile: screens and tests share these accessibility names
-export { chatLabels } from "./chat-labels";
 
 const INPUT_MAX_HEIGHT = 120;
 const INPUT_MIN_HEIGHT = 48;
@@ -87,13 +87,6 @@ const LATEST_EXITING = FadeOutDown.duration(160)
 const MESSAGE_ENTERING = SlideInDown.duration(400)
   .easing(Easing.out(Easing.cubic))
   .reduceMotion(ReduceMotion.System);
-
-function textOfMessage(message: UIMessage): string {
-  return message.parts
-    .filter((part) => part.type === "text")
-    .map((part) => part.text)
-    .join("");
-}
 
 function copyText(text: string) {
   setStringAsync(text).catch(() => {

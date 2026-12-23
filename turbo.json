@@ -46,6 +46,30 @@
     "check-types": {
       "dependsOn": ["transit"]
     },
+    // These read files that belong to other packages. Without them here, turbo
+    // replays a cached pass after one of those files changed.
+    "@repo/scripts#test": {
+      "dependsOn": ["transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/api/src/shared/telemetry-env.ts",
+        "$TURBO_ROOT$/apps/mobile/e2e/**",
+        "$TURBO_ROOT$/apps/mobile/env.ts",
+        "$TURBO_ROOT$/supabase/seeds/**"
+      ]
+    },
+    "@repo/scripts#check-types": {
+      "dependsOn": ["transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/api/src/shared/telemetry-env.ts",
+        "$TURBO_ROOT$/apps/mobile/env.ts"
+      ]
+    },
+    "@repo/web#check-types": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/app.json"]
+    },
     "@repo/mobile#check-types": {
       "cache": false,
       "dependsOn": ["transit"]

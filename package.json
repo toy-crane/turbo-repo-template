@@ -28,7 +28,6 @@
     "dev:stop": "bun scripts/dev/cli.ts stop",
     "e2e": "bun scripts/e2e/journeys.ts",
     "fix": "turbo run fix",
-    "postinstall": "bun scripts/setup/vendor-markdown-assets.ts",
     "setup": "bun scripts/setup/cli.ts",
     "test": "turbo run test",
     "test:integration": "bun run --cwd scripts test:integration"
@@ -48,10 +47,11 @@
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": "1.3.6"
+      "version": "1.4.5"
     }
   },
   "trustedDependencies": [
-    "lefthook"
+    "lefthook",
+    "react-native-enriched-markdown"
   ]
 }

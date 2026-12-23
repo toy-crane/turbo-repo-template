@@ -1,12 +1,10 @@
-import type { Platform } from "./options";
+import { PLATFORMS, type Platform } from "./options";
 import type {
   ProcessKind,
   ProcessRecord,
   RepositoryState,
   WorktreeRecord,
 } from "./state";
-
-const PLATFORMS: Platform[] = ["android", "ios"];
 
 export interface ReleasedDevice {
   deviceId: string;

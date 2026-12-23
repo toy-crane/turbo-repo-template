@@ -35,34 +35,6 @@ export function sessionReuseReason(
     : "environment-changed";
 }
 
-export type StartPlan = "join" | "relaunch" | "restart";
-
-export interface StartPlanInput {
-  /** Platforms attached before this command ran. */
-  attached: readonly Platform[];
-  platform: Platform;
-  /** This worktree's API and Metro are alive and reusable. */
-  running: boolean;
-}
-
-/**
- * Starting a platform never takes another one down. A platform that is already
- * attached only reopens its app, a new platform joins the running processes
- * after its own build, and a session that has to restart brings back every
- * platform that was attached before it.
- */
-export function startPlan({
-  attached,
-  platform,
-  running,
-}: StartPlanInput): StartPlan {
-  if (!running) {
-    return "restart";
-  }
-
-  return attached.includes(platform) ? "relaunch" : "join";
-}
-
 export interface MultiStartOutcome {
   /** Platforms attached before this command ran. */
   attached: readonly Platform[];

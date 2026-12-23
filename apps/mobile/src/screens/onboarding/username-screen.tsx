@@ -7,6 +7,7 @@ import { AuthError, AuthLayout } from "@/features/auth/ui/auth-layout";
 import { onboardingLabels } from "@/features/auth/ui/onboarding-labels";
 import { useFocusOnArrival } from "@/shared/navigation/use-screen-arrival";
 import { Button } from "@/shared/ui/button";
+import { Icon } from "@/shared/ui/icon";
 import { TextField } from "@/shared/ui/text-field";
 
 /**
@@ -73,7 +74,7 @@ export function UsernameScreen() {
 
       {form.suggestions.length > 0 ? (
         <UsernameSuggestions
-          onChoose={form.chooseSuggestion}
+          onChoose={form.changeUsername}
           suggestions={form.suggestions}
         />
       ) : null}
@@ -84,10 +85,8 @@ export function UsernameScreen() {
 /**
  * Whether the id is being checked, or free.
  *
- * The check is drawn as a character rather than an icon: the app has no icon
- * system yet, and one glyph does not justify adding one. Colour and shape are
- * not the message either — the accessible name is, so a screen reader hears
- * that the id is free rather than that there is a green circle.
+ * Colour and shape are not the message — the accessible name is, so a screen
+ * reader hears that the id is free rather than that there is a green circle.
  */
 function UsernameMark({
   isAvailable,
@@ -117,10 +116,10 @@ function UsernameMark({
     <View
       accessibilityLabel={onboardingLabels.available}
       accessible
-      className="h-5 w-5 items-center justify-center rounded-full bg-success"
+      className="size-5 items-center justify-center rounded-full bg-success"
       testID="onboarding-username-available"
     >
-      <Text className="font-bold text-success-foreground text-xs">✓</Text>
+      <Icon name="available" size="sm" tone="successForeground" />
     </View>
   );
 }

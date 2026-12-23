@@ -1,7 +1,7 @@
 import { rmSync } from "node:fs";
 import { releaseDevice } from "../devices";
 import { withLock } from "../lock";
-import type { Platform } from "../options";
+import { PLATFORMS } from "../options";
 import { worktreeLogDirectory } from "../paths";
 import { readState, type WorktreeRecord, writeState } from "../state";
 import {
@@ -11,8 +11,6 @@ import {
 } from "./context";
 import { fitStateToReality, stopOwnProcesses } from "./maintenance";
 import { driverFor } from "./platform";
-
-const PLATFORMS: Platform[] = ["android", "ios"];
 
 export interface StopInput {
   cwd: string;
@@ -49,7 +47,7 @@ async function shutdownOwnDevices(
 export async function stopSession({ cwd, io }: StopInput): Promise<StopResult> {
   const context = await createSessionContext(cwd);
 
-  return await withLock(context.paths.lockDirectory, async () => {
+  return await withLock(context.paths.lockFile, async () => {
     let state = readState(context.paths.statePath);
 
     state = await fitStateToReality(context, state, io);
@@ -93,7 +91,7 @@ export async function removeSession({
 }: StopInput): Promise<RemoveResult> {
   const context = await createSessionContext(cwd);
 
-  return await withLock(context.paths.lockDirectory, async () => {
+  return await withLock(context.paths.lockFile, async () => {
     let state = readState(context.paths.statePath);
 
     state = await fitStateToReality(context, state, io);

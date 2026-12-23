@@ -20,9 +20,9 @@ export const profileLabels = {
   deletePhoto: "현재 사진 삭제",
   /** The pill under the picture. Its accessible name stays the fuller 사진 편집. */
   edit: "편집",
-  haptics: "햅틱 반응",
   nickname: "닉네임",
   notifications: "알림",
+  openSettings: "설정 열기",
   pickFromLibrary: "사진 보관함에서 선택",
   preferences: "환경 설정",
   /*

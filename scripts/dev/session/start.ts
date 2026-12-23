@@ -32,7 +32,7 @@ import {
   readMetroInputFingerprint,
   writeMetroInputFingerprint,
 } from "../metro-cache";
-import type { Platform } from "../options";
+import { PLATFORMS, type Platform } from "../options";
 import {
   sharedBuildDirectory,
   worktreeLogDirectory,
@@ -59,7 +59,6 @@ import {
   platformsAfterMultiStart,
   type SessionReuseReason,
   sessionReuseReason,
-  startPlan,
 } from "./reuse";
 
 const API_READY_TIMEOUT_MS = 60_000;
@@ -70,7 +69,6 @@ const APP_METRO_REQUEST_TIMEOUT_MS = 240_000;
 // come up on its own.
 const ALTERNATE_SCHEME_AFTER_MS = 180_000;
 const BUILD_LOCK_TIMEOUT_MS = 60 * 60 * 1000;
-const PLATFORMS: Platform[] = ["android", "ios"];
 
 /**
  * Metro names the platform on every bundle line. Matching that name rather
@@ -333,7 +331,7 @@ async function allocate(
   metroInputsCurrent: boolean,
   forceClear: boolean
 ): Promise<Allocation> {
-  return await withLock(context.paths.lockDirectory, async () => {
+  return await withLock(context.paths.lockFile, async () => {
     const { worktreePath } = context.git;
     let state = readState(context.paths.statePath);
 
@@ -428,7 +426,7 @@ function updateState(
   context: SessionContext,
   change: (state: RepositoryState) => void
 ): Promise<void> {
-  return withLock(context.paths.lockDirectory, () => {
+  return withLock(context.paths.lockFile, () => {
     const state = readState(context.paths.statePath);
 
     change(state);
@@ -502,7 +500,7 @@ async function resolveBuild({
   // The lock sits beside the artifact directory rather than inside it, so a
   // build that fails leaves nothing behind that looks like a shared entry.
   return await withLock(
-    `${directory}.lock`,
+    `${directory}.lock.sqlite`,
     async () => {
       const ready = findSharedBuild(directory, name);
 
@@ -776,20 +774,24 @@ async function startOnRunningSession(setup: SessionSetup): Promise<{
       continue;
     }
 
-    const plan = startPlan({
-      attached: allocation.attached,
-      platform,
-      running: true,
-    });
-
     try {
       let build: BuildOutcome = "reused";
       let handle: DeviceHandle;
 
-      if (plan === "join") {
+      if (allocation.attached.includes(platform)) {
+        io.log(
+          `이미 실행 중인 세션을 그대로 두고 ${platform} 앱만 다시 엽니다.`
+        );
+        // biome-ignore lint/performance/noAwaitInLoops: platforms start in the order the command names them.
+        handle = await driver.ensureBooted({
+          deviceId,
+          leasedElsewhere: allocation.leasedElsewhere[platform],
+          logPath: logs.device,
+          slot: allocation.slot,
+        });
+      } else {
         io.log(`실행 중인 세션에 ${platform}를 더합니다.`);
 
-        // biome-ignore lint/performance/noAwaitInLoops: platforms start in the order the command names them.
         const booted = await bootWithFingerprint(
           setup,
           platform,
@@ -810,16 +812,6 @@ async function startOnRunningSession(setup: SessionSetup): Promise<{
           io,
           logs,
           platform,
-        });
-      } else {
-        io.log(
-          `이미 실행 중인 세션을 그대로 두고 ${platform} 앱만 다시 엽니다.`
-        );
-        handle = await driver.ensureBooted({
-          deviceId,
-          leasedElsewhere: allocation.leasedElsewhere[platform],
-          logPath: logs.device,
-          slot: allocation.slot,
         });
       }
 

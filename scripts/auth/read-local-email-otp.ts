@@ -4,6 +4,8 @@ import { argv, env, exit, stderr, stdout } from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import { parseEnvFile } from "../dev/environment";
+
 /**
  * Reads the one-time code that local Supabase just mailed to Mailpit, so a
  * person or an agent can type it into the app's sign-in screen.
@@ -27,7 +29,6 @@ const POLL_INTERVAL_MS = 1000;
 // order is to tap 계속 in the app first, then run this.
 const ARRIVAL_GRACE_MS = 120_000;
 const OTP_PATTERN = /(?<!\d)\d{6}(?!\d)/g;
-const SURROUNDING_QUOTES = /^["']|["']$/g;
 const IPV6_BRACKETS = /^\[|\]$/g;
 const HTML_TAG = /<[^>]*>/g;
 
@@ -119,29 +120,6 @@ export function parseOtpArgs(args: string[]): OtpOptions {
   }
 
   return { email, timeoutMs };
-}
-
-export function readEnvValue(
-  contents: string,
-  name: string
-): string | undefined {
-  for (const line of contents.split("\n")) {
-    const trimmed = line.trim();
-    const separator = trimmed.indexOf("=");
-
-    if (!trimmed || trimmed.startsWith("#") || separator === -1) {
-      continue;
-    }
-
-    if (trimmed.slice(0, separator).trim() !== name) {
-      continue;
-    }
-
-    return trimmed
-      .slice(separator + 1)
-      .trim()
-      .replace(SURROUNDING_QUOTES, "");
-  }
 }
 
 export function assertLocalSupabaseUrl(rawUrl: string | undefined): URL {
@@ -339,7 +317,7 @@ async function main() {
 
   assertLocalSupabaseUrl(
     env[SUPABASE_URL_ENV] ??
-      (envFile ? readEnvValue(envFile, SUPABASE_URL_ENV) : undefined)
+      (envFile ? parseEnvFile(envFile)[SUPABASE_URL_ENV] : undefined)
   );
 
   const { arrivedAt, code } = await waitForOtp(options);

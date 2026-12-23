@@ -17,6 +17,7 @@ export type ThemeColor =
   | "foreground"
   | "link"
   | "muted"
+  | "success-foreground"
   | "surface"
   | "surface-foreground";
 

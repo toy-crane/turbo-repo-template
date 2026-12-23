@@ -160,9 +160,9 @@ export function ProfileEditScreen({
   const chooseSuggestion = useCallback(
     (candidate: string) => {
       usernameField.value = candidate;
-      edit.chooseSuggestion(candidate);
+      edit.changeUsername(candidate);
     },
-    [edit.chooseSuggestion, usernameField]
+    [edit.changeUsername, usernameField]
   );
 
   return (

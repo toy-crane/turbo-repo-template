@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import type { ChosenPhoto } from "@/features/auth/api/avatar";
 import {
@@ -11,10 +11,6 @@ import {
   useSaveProfileEdit,
 } from "@/features/auth/query/profile";
 import {
-  useUsernameStatus,
-  useUsernameSuggestions,
-} from "@/features/auth/query/username";
-import {
   CHECKING_USERNAME_MESSAGE,
   SAVE_FAILED_MESSAGE,
   USERNAME_LOCKED_MESSAGE,
@@ -24,15 +20,13 @@ import {
 import { useAuthSession } from "./auth-session";
 import {
   checkNickname,
-  checkUsernameFormat,
-  isUsernameWellFormed,
   NICKNAME_TOO_LONG_MESSAGE,
   normalizeNickname,
   normalizeUsernameInput,
   USERNAME_MESSAGES,
   type UsernameTrouble,
 } from "./profile-identity";
-import { USERNAME_CHECK_DELAY_MS } from "./use-username-step";
+import { useUsernameCheck } from "./use-username-check";
 import { isUsernameLockActive } from "./username-lock";
 
 /** The picture the person is proposing: unset, deleted, or a new one. */
@@ -44,7 +38,6 @@ export interface ProfileEdit {
   canSave: boolean;
   changeNickname: (value: string) => void;
   changeUsername: (value: string) => void;
-  chooseSuggestion: (value: string) => void;
   deletePhoto: () => void;
   /** Whether 현재 사진 삭제 belongs in the photo menu at all. */
   hasPhoto: boolean;
@@ -90,16 +83,15 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
   const [username, setUsername] = useState(savedUsername);
   const [photoDraft, setPhotoDraft] = useState<PhotoDraft>();
   const [saveFailure, setSaveFailure] = useState<string | undefined>();
-  const [collidedWith, setCollidedWith] = useState<string | undefined>();
   const isSaving = useRef(false);
 
   // The profile arrives after the first render, and once loaded it only changes
   // because this screen saved it. Seeding on arrival is what puts the current
   // values in the fields without overwriting what somebody is typing.
-  const seededFor = useRef<string | undefined>(undefined);
+  const [isSeeded, setIsSeeded] = useState(profile !== undefined);
 
-  if (profile && seededFor.current !== userId) {
-    seededFor.current = userId;
+  if (profile && !isSeeded) {
+    setIsSeeded(true);
     setNickname(savedNickname);
     setUsername(savedUsername);
   }
@@ -107,46 +99,8 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
   const isLocked = isUsernameLockActive(profile?.usernameLockedUntil);
   const isUsernameUnchanged = username === savedUsername;
 
-  const [settled, setSettled] = useState(username);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setSettled(username);
-    }, USERNAME_CHECK_DELAY_MS);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [username]);
-
-  const formatProblem = checkUsernameFormat(username);
-  const isWellFormed = isUsernameWellFormed(username);
-  const hasSettled = settled === username;
-  // The id the person already holds needs no answer: `username_status` skips
-  // their own row, so it would say available, and asking costs a request every
-  // time the screen opens.
-  const shouldCheck = isWellFormed && hasSettled && !isUsernameUnchanged;
-  const status = useUsernameStatus(settled, shouldCheck);
-  const answer = hasSettled && !status.isFetching ? status.data : undefined;
-  const hasCollided = collidedWith === username;
-
-  const trouble = readTrouble({
-    answer,
-    formatProblem,
-    hasCollided,
-    isCheckFailed: shouldCheck && !status.isFetching && status.isError,
-    isUnchanged: isUsernameUnchanged,
-  });
-
-  const suggestions = useUsernameSuggestions(
-    username,
-    trouble === "reserved" || trouble === "taken"
-  );
-
-  const isCheckingUsername =
-    !isUsernameUnchanged && isWellFormed && (!hasSettled || status.isFetching);
-  const isUsernameUsable =
-    isUsernameUnchanged || (!hasCollided && answer === "available");
+  const { isAvailable, isChecking, markTaken, suggestions, trouble } =
+    useUsernameCheck(username, savedUsername);
 
   const nicknameProblem = checkNickname(nickname);
   const hasChanges =
@@ -177,8 +131,8 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
   const canSave =
     hasChanges &&
     nicknameProblem === undefined &&
-    isUsernameUsable &&
-    !(isCheckingUsername || save.isPending);
+    (isUsernameUnchanged || isAvailable) &&
+    !save.isPending;
 
   const commit = useCallback(() => {
     // The ref alongside the pending flag stops a double press: two presses in one
@@ -199,20 +153,20 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
       },
       {
         onError: (error) => {
-          isSaving.current = false;
-
           if (isUsernameTaken(error)) {
-            setCollidedWith(username);
-
-            return;
+            markTaken();
+          } else {
+            setSaveFailure(
+              isLockedError(error)
+                ? USERNAME_LOCKED_MESSAGE
+                : SAVE_FAILED_MESSAGE
+            );
           }
-
-          setSaveFailure(
-            isLockedError(error) ? USERNAME_LOCKED_MESSAGE : SAVE_FAILED_MESSAGE
-          );
+        },
+        onSettled: () => {
+          isSaving.current = false;
         },
         onSuccess: () => {
-          isSaving.current = false;
           // The draft has become the saved profile, so the photo is no longer a
           // proposal. Left set, the screen would keep showing the local file
           // rather than the stored one.
@@ -221,7 +175,7 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
         },
       }
     );
-  }, [nickname, onSaved, photoDraft, save, username]);
+  }, [markTaken, nickname, onSaved, photoDraft, save, username]);
 
   const requestSave = useCallback(
     (confirmChange: (proceed: () => void) => void) => {
@@ -249,10 +203,9 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
     canSave,
     changeNickname,
     changeUsername,
-    chooseSuggestion: changeUsername,
     deletePhoto,
     hasPhoto: draftAvatarUrl !== null,
-    isCheckingUsername,
+    isCheckingUsername: isChecking,
     isReady: profile !== undefined,
     isSaving: save.isPending,
     isUsernameLocked: isLocked,
@@ -263,9 +216,9 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
     save: requestSave,
     saveFailure,
     setPhoto,
-    suggestions: suggestions.data ?? [],
+    suggestions,
     username,
-    usernameMessage: readUsernameMessage(isCheckingUsername, trouble),
+    usernameMessage: readUsernameMessage(isChecking, trouble),
   };
 }
 
@@ -310,44 +263,4 @@ function readUsernameMessage(
   }
 
   return trouble ? USERNAME_MESSAGES[trouble] : undefined;
-}
-
-/**
- * The one thing worth saying about the id right now, most local first.
- *
- * The id the person already holds is not a problem to report, so it short
- * circuits before anything else: an unchanged value is theirs by definition.
- */
-function readTrouble({
-  answer,
-  formatProblem,
-  hasCollided,
-  isCheckFailed,
-  isUnchanged,
-}: {
-  answer: string | undefined;
-  formatProblem: UsernameTrouble | undefined;
-  hasCollided: boolean;
-  isCheckFailed: boolean;
-  isUnchanged: boolean;
-}): UsernameTrouble | undefined {
-  if (isUnchanged) {
-    return;
-  }
-
-  if (formatProblem) {
-    return formatProblem;
-  }
-
-  if (hasCollided) {
-    return "taken";
-  }
-
-  if (isCheckFailed) {
-    return "checkFailed";
-  }
-
-  if (answer === "reserved" || answer === "taken") {
-    return answer;
-  }
 }

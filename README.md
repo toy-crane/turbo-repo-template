@@ -252,6 +252,7 @@ Apple 로그인을 추가한다면 별도의 웹 OAuth 설정이 필요합니다
 
 4. Email Provider에서 가입을 허용하고 OTP 길이, 만료 시간, 다시 보내기 간격과 전송 한도를
    확인합니다. 이 템플릿의 기본값은 6자리, 1시간 만료입니다.
+   **Confirm email**은 켜 둡니다. 끄면 누구나 남의 주소로 가입해 바로 세션을 얻습니다.
 5. 실제 수신 주소로 전송과 코드 확인을 시험합니다.
 
 Supabase 기본 메일 서버는 운영용이 아니며 수신 대상도 제한됩니다. 2026년 6월 이후 만든 Free
@@ -338,8 +339,8 @@ Google과 Apple은 각 프로젝트의 자격 정보가 있어야 확인할 수 
 ### 사람이 확인할 때
 
 1. `bun run db:start`으로 로컬 스택을 켭니다.
-2. `bun run --cwd apps/mobile ios` 또는 `android`로 Development Build를 실행합니다.
-3. 로그인 화면에서 이메일을 입력하고 **계속**을 누릅니다.
+2. `bun run dev ios` 또는 `bun run dev android`로 앱을 실행합니다.
+3. 로그인 화면에서 **이메일로 계속하기**를 누르고, 이메일을 입력한 뒤 **인증 코드 받기**를 누릅니다.
    실행할 때마다 다른 주소를 사용하세요. 없는 주소면 계정이 새로 만들어집니다.
 4. <http://127.0.0.1:54324>에서 방금 도착한 메일을 열고 6자리 코드를 확인합니다.
 5. 앱에 코드를 입력합니다. 새 계정이면 닉네임 화면이 열립니다.
@@ -366,7 +367,7 @@ bun run auth:otp -- --email agent-20260809-01@example.test
 세션을 여러 번 열지 말고, 끝나면 닫습니다.
 
 1. 앱을 엽니다.
-2. 이메일 입력에 이번 실행에만 쓸 주소를 넣고 **계속**을 누릅니다.
+2. **이메일로 계속하기**를 누르고, 이번 실행에만 쓸 주소를 넣은 뒤 **인증 코드 받기**를 누릅니다.
 3. 위 명령으로 코드를 읽습니다.
 4. 인증 코드 입력에 코드를 넣습니다.
 5. 닉네임 화면이 열렸는지 확인합니다. 새 주소로 로그인했으므로 프로필이 비어 있습니다.
@@ -389,7 +390,7 @@ bun run auth:otp -- --email agent-20260809-01@example.test
 
 10번을 실행하려면 [AI 채팅 API](#ai-채팅-api)가 떠 있어야 합니다.
 
-Android에서는 헤더의 `Open settings`를 누르면 Expo dev-client 메뉴가 열립니다.
+Android에서는 헤더의 `설정 열기`를 누르면 Expo dev-client 메뉴가 열립니다.
 설정 화면은 앱의 딥 링크로 엽니다.
 
 ```bash
@@ -403,12 +404,11 @@ adb shell am start -a android.intent.action.VIEW -d "turbo-repo-mobile://setting
 | --- | --- |
 | `Google로 계속하기` | 로그인 화면 |
 | `Apple로 계속하기` | 로그인 화면, iOS만 |
-| `이메일` | 로그인 화면 입력 |
 | `이메일로 계속하기` | 로그인 화면 버튼 |
-| `인증 코드` | 코드 입력 |
-| `코드 확인` | 코드 확인 버튼 |
-| `코드 다시 받기` | 코드 다시 받기 버튼 |
-| `다른 이메일 사용` | 이메일 수정 버튼 |
+| `이메일` | 이메일 화면 입력 |
+| `인증 코드 받기` | 이메일 화면 버튼 |
+| `인증 코드` | 인증 코드 화면 입력. 여섯 자리가 채워지면 바로 확인합니다 |
+| `코드 다시 받기` | 인증 코드 화면 버튼 |
 | `로그인 상태 확인 중` | 세션과 프로필 확인 중 화면 |
 | `프로필 다시 불러오기` | 프로필을 읽지 못했을 때 화면 버튼 |
 | `닉네임` | 닉네임 화면 입력 |
@@ -476,10 +476,6 @@ iOS 26 이상에서는 Liquid Glass이고 나머지 플랫폼에서는 같은 �
 `chat-message-user`는 일반 텍스트이고 `chat-message-assistant`는 Markdown 렌더러입니다.
 대화가 쌓이면 같은 이름이 여러 개가 되므로, 답변 하나를 이름으로 확인할 때는 새 대화를 열어 한 건만 보냅니다.
 
-Google과 Apple 버튼은 각 제공자가 그리는 네이티브 버튼이지만, 위 표의 이름은 앱이 버튼
-자체에 붙입니다. Apple 버튼에서는 이 이름이 Apple이 정한 현지화 이름을 대신합니다.
-기기의 접근성 트리에서는 네이티브 버튼을 감싸는 행에도 같은 이름이 함께 보일 수 있습니다.
-누를 대상은 버튼 쪽입니다.
 인증 코드 입력은 이름과 별개로 입력한 자릿수를 값으로 알려 줍니다.
 
 관리자 API, `service_role`, 고정 JWT로 만든 세션은 로그인 확인으로 인정하지 않습니다.
@@ -494,7 +490,7 @@ bun run test:integration
 
 `db:test`는 pgTAP으로 trigger, 권한, RLS를 확인합니다.
 `db:lint`는 `public` 스키마의 함수를 정적으로 검사합니다.
-`test:integration`은 실제 Supabase Auth와 Mailpit으로 가입부터 프로필 조회·수정까지 확인합니다.
+`test:integration`은 실제 Supabase Auth와 Mailpit으로 가입부터 프로필 조회·수정까지 확인하고, 비밀번호로는 계정에 들어갈 수 없는지 확인합니다.
 둘 다 로컬 스택이 켜져 있어야 합니다.
 그래서 기본 `bun run test`에는 포함하지 않습니다.
 
@@ -737,8 +733,7 @@ pgTAP은 `extensions` 스키마에 자체 함수를 많이 만들고 그 함수�
 이미 배포한 마이그레이션은 수정하지 마세요.
 변경이 필요하면 앞으로 진행하는 새 마이그레이션을 추가합니다.
 일반 마이그레이션 안에 임의의 `BEGIN` 또는 `COMMIT`을 넣지 마세요.
-일반 CI는 로컬 Supabase 스택을 만들지 않습니다.
-따라서 전체 기록의 재생 여부는 스키마를 바꾼 사람이 확인하고 증거를 남겨야 합니다.
+CI의 `Database` 작업이 PR마다 빈 데이터베이스에 마이그레이션을 처음부터 적용하고 데이터베이스 테스트를 실행합니다.
 
 ### 마이그레이션 검토
 
@@ -790,14 +785,14 @@ Supabase URL과 publishable key는 사용자가 직접 설정합니다.
 5. 모바일 Development Build를 실행합니다.
 
    ```bash
-   bun run --cwd apps/mobile ios
+   bun run dev ios
    ```
 
 원격 Supabase 프로젝트를 사용하려면 같은 두 변수에 해당 프로젝트의 URL과 publishable key를 넣습니다.
 `bun run setup`, `bun run db:start`와 모바일 실행 명령은 환경 변수 파일을 만들거나 덮어쓰지 않습니다.
 로컬 값과 원격 값도 자동으로 전환하지 않습니다.
 
-모바일 앱은 [apps/mobile/.env.example](apps/mobile/.env.example)에 선언한 다섯 값을 모두 필요로 합니다.
+모바일 앱은 [apps/mobile/.env.example](apps/mobile/.env.example)에 선언한 값을 모두 필요로 합니다.
 [apps/mobile/env.ts](apps/mobile/env.ts)가 Zod로 누락, 빈 값과 형식을 한 번에 확인합니다.
 Expo가 앱 설정을 읽을 때 [apps/mobile/app.config.ts](apps/mobile/app.config.ts)가 같은 계약을 확인합니다.
 따라서 `expo start`, `expo prebuild`, `expo run:*`, `expo export`는 하나라도 잘못되면 모든 문제의 변수 이름과 이유를 보여주고 종료합니다.
