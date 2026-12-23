@@ -38,6 +38,37 @@ create trigger on_auth_user_created
   for each row
   execute function public.handle_new_user();
 
+-- Keeps every account without a password.
+--
+-- The app signs people in with a mailed code, Google or Apple. Supabase Auth
+-- still takes a password from anyone holding the publishable key, and keeps it
+-- when the owner of the address later signs in with a code. Whoever registered
+-- the address first could then open that account. Auth has no switch for
+-- passwords alone, so the value is dropped on its way into the table.
+create function public.drop_password()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  new.encrypted_password := null;
+
+  return new;
+end;
+$$;
+
+comment on function public.drop_password() is
+  'Empties auth.users.encrypted_password. The app has no password sign-in.';
+
+revoke all on function public.drop_password() from public, anon, authenticated;
+
+create trigger on_auth_user_password
+  before insert or update of encrypted_password on auth.users
+  for each row
+  when (new.encrypted_password is not null)
+  execute function public.drop_password();
+
 -- Stamps `updated_at` when a profile actually changes.
 --
 -- `security invoker` is the right level here: this only rewrites a column of the
