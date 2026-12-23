@@ -1,0 +1,18 @@
+# 커밋은 스테이징한 파일만 고치고, 저장소 전체 검사는 push에서 한 번 실행한다.
+# 범위와 이유는 docs/decisions/git-hooks.md에 있다.
+pre-commit:
+  commands:
+    fix:
+      glob: "*.{astro,css,js,json,jsonc,jsx,ts,tsx}"
+      run: bunx ultracite fix {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  commands:
+    check:
+      run: bun run check
+    check-types:
+      run: bun run check-types
+    test:
+      run: bun run test
