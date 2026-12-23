@@ -3,7 +3,8 @@
 pre-commit:
   commands:
     fix:
-      glob: "*.{astro,css,js,json,jsonc,jsx,ts,tsx}"
+      # bun run check가 보는 폴더만 고친다. 복사해 온 스킬과 Deno 함수는 그대로 둔다.
+      glob: "{apps,packages,scripts}/*.{astro,css,js,json,jsonc,jsx,ts,tsx}"
       run: bunx ultracite fix {staged_files}
       stage_fixed: true
 

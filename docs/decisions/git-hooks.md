@@ -3,7 +3,7 @@
 ## 결정
 
 - 커밋과 푸시 전 검사는 lefthook으로 실행한다. `bun install`이 훅을 설치하므로 따로 할 일이 없다.
-- 커밋할 때는 스테이징한 파일의 형식과 lint만 자동으로 고친다.
+- 커밋할 때는 스테이징한 파일의 형식과 lint만 자동으로 고친다. 대상은 `bun run check`가 보는 `apps`, `packages`, `scripts`다. 밖에서 복사해 온 스킬과 Deno로 검사하는 Edge Function은 고치지 않는다.
 - 푸시할 때는 저장소 전체의 `check`, `check-types`, `test`를 함께 실행한다. 하나라도 실패하면 푸시하지 않는다.
 - 에이전트는 `--no-verify`나 `LEFTHOOK=0`으로 훅을 건너뛰지 않는다. 훅이 알려 준 실패를 고친다.
 
