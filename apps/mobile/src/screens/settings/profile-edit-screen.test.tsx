@@ -24,7 +24,7 @@ import {
 } from "react-native";
 
 import { useAuthSession } from "@/features/auth/state/auth-session";
-import { USERNAME_CHECK_DELAY_MS } from "@/features/auth/state/use-username-step";
+import { USERNAME_CHECK_DELAY_MS } from "@/features/auth/state/use-username-check";
 import {
   createFakeSession,
   createProfileRow,
