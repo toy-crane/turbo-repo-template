@@ -1,5 +1,5 @@
 import { expect, jest, test } from "@jest/globals";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 
 /*
   Compose stands in for itself here. Jest resolves this project as iOS, where
@@ -11,19 +11,21 @@ import { render, screen } from "@testing-library/react-native";
 */
 jest.mock("@expo/ui/jetpack-compose", () => {
   const react = require("react");
-  const { View } = require("react-native");
+  const { Pressable, View } = require("react-native");
 
   return {
     FilledIconButton: ({
       children,
       enabled,
+      onClick,
     }: {
       children?: unknown;
       enabled?: boolean;
+      onClick?: () => void;
     }) =>
       react.createElement(
-        View,
-        { enabled, testID: "save-filled-button" },
+        Pressable,
+        { disabled: !enabled, onPress: onClick, testID: "save-filled-button" },
         children
       ),
     Host: ({ children }: { children?: unknown }) =>
@@ -37,19 +39,24 @@ jest.mock("@expo/ui/jetpack-compose", () => {
 // `Stack.Toolbar.Button`, so this file is the only place the Android one exists.
 import { ProfileSaveHeaderAction } from "./profile-save-header-action.android";
 
-test("저장할 수 있을 때 이름이 저장인 버튼을 내놓는다", async () => {
+test("저장할 수 있을 때 이름이 저장인 버튼을 누르면 저장한다", async () => {
+  const onPress = jest.fn();
+
   await render(
     <ProfileSaveHeaderAction
       isDisabled={false}
       isPending={false}
-      onPress={jest.fn()}
+      onPress={onPress}
       tintColor="#111114"
     />
   );
 
   expect(screen.getByRole("button", { name: "저장" })).toBeEnabled();
-  expect(screen.getByTestId("save-filled-button")).toHaveProp("enabled", true);
   expect(screen.getByTestId("save-icon")).toBeOnTheScreen();
+
+  fireEvent.press(screen.getByTestId("save-filled-button"));
+
+  expect(onPress).toHaveBeenCalledTimes(1);
 });
 
 // The name is what a screen reader has; the shape tells it nothing. Losing the
@@ -65,7 +72,7 @@ test("저장할 수 없을 때도 이름은 그대로이고 비활성으로 알�
   );
 
   expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
-  expect(screen.getByTestId("save-filled-button")).toHaveProp("enabled", false);
+  expect(screen.getByTestId("save-filled-button")).toBeDisabled();
 });
 
 test("저장 중에는 같은 헤더 자리를 진행 표시가 차지한다", async () => {

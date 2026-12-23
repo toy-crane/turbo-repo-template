@@ -6,12 +6,8 @@ import { toolbarIcons } from "@/shared/ui/toolbar-icons";
 import type { ProfileSaveHeaderActionProps } from "./profile-save-header-action";
 
 const ICON_SIZE = 24;
-const PROGRESS_FRAME: ViewStyle = {
-  alignItems: "center",
-  height: 48,
-  justifyContent: "center",
-  width: 56,
-};
+/** The size Material gives the button, so the app bar holds still while saving. */
+const PROGRESS_FRAME: ViewStyle = { height: 48, width: 48 };
 
 /**
  * Android implementation of `ProfileSaveHeaderAction`.
