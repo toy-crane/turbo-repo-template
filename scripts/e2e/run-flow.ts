@@ -1,0 +1,141 @@
+import { dirname, join } from "node:path";
+
+import { findSerialForAvd, resolveAndroidSdk } from "../dev/adapters/android";
+import { developmentClientUrl } from "../dev/environment";
+import type { Platform } from "../dev/options";
+import {
+  createSessionContext,
+  requireSupabase,
+  type SessionContext,
+} from "../dev/session/context";
+import { apiPort, metroPort } from "../dev/slots";
+import { readState } from "../dev/state";
+import { restoreSeedAccounts, seedEmail } from "./accounts";
+import type { FlowFile } from "./flow-files";
+import { readLogin, writeLogin } from "./logins";
+import { runMaestro } from "./maestro";
+
+interface RunningSession {
+  device: string;
+  slot: number;
+}
+
+/** The device this worktree already holds. Flows never start a session. */
+async function requireSession(
+  context: SessionContext,
+  platform: Platform
+): Promise<RunningSession> {
+  const record = readState(context.paths.statePath).worktrees[
+    context.git.worktreePath
+  ];
+  const leased = record?.activePlatforms.includes(platform)
+    ? record.devices[platform]
+    : undefined;
+  const device =
+    platform === "android" && leased
+      ? await findSerialForAvd(resolveAndroidSdk(), leased)
+      : leased;
+
+  if (!(record && device)) {
+    throw new Error(
+      `실행 중인 ${platform} 세션이 없습니다. 먼저 bun run dev ${platform}을 실행해 주세요.`
+    );
+  }
+
+  return { device, slot: record.slot };
+}
+
+async function requireFixedAi(slot: number, platform: Platform): Promise<void> {
+  const answer = await fetch(
+    `http://127.0.0.1:${apiPort(slot)}/fixed-ai`
+  ).catch(() => undefined);
+
+  if (!answer?.ok) {
+    throw new Error(
+      `AI 답변이 정해진 API가 필요합니다. bun run dev ${platform} --fixed-ai를 실행해 주세요.`
+    );
+  }
+}
+
+export interface RunFlowInput {
+  context: SessionContext;
+  flow: FlowFile;
+  /** Skip signing in when the device already holds the flow's account. */
+  mayReuseLogin: boolean;
+  platform: Platform;
+}
+
+export async function runFlow({
+  context,
+  flow,
+  mayReuseLogin,
+  platform,
+}: RunFlowInput): Promise<boolean> {
+  const { device, slot } = await requireSession(context, platform);
+
+  if (flow.needsFixedAi) {
+    await requireFixedAi(slot, platform);
+  }
+
+  const accounts = await restoreSeedAccounts(context.git.worktreePath);
+  const loginsPath = join(dirname(context.paths.statePath), "logins.json");
+  const { account } = flow;
+  const userId =
+    account.kind === "seed" ? accounts.get(account.name) : undefined;
+
+  if (account.kind === "seed" && !userId) {
+    throw new Error(
+      `시드 계정이 없습니다: ${account.name}. supabase/seeds/accounts.sql을 확인해 주세요.`
+    );
+  }
+
+  const run = (reuseLogin: boolean) =>
+    runMaestro({
+      device,
+      file: flow.path,
+      variables: {
+        APP_ID:
+          platform === "ios"
+            ? context.project.bundleIdentifier
+            : context.project.androidPackage,
+        APP_URL: developmentClientUrl(context.project.scheme, metroPort(slot)),
+        EMAIL:
+          account.kind === "seed"
+            ? seedEmail(account.name)
+            : `e2e-${Date.now().toString(36)}@example.test`,
+        REUSE_LOGIN: String(reuseLogin),
+        SCHEME: context.project.scheme,
+      },
+    });
+  const reusable =
+    mayReuseLogin &&
+    userId !== undefined &&
+    readLogin(loginsPath, device) === userId;
+
+  // Forgotten before the run, so an interrupted one never leaves a record that
+  // describes a login the device no longer has.
+  writeLogin(loginsPath, device, undefined);
+
+  let passed = run(reusable);
+
+  // Somebody may have signed out by hand since the record was written. The
+  // first attempt only cost a few seconds, so start over from the login screen.
+  if (!passed && reusable) {
+    await restoreSeedAccounts(context.git.worktreePath);
+    passed = run(false);
+  }
+
+  if (passed && mayReuseLogin) {
+    writeLogin(loginsPath, device, userId);
+  }
+
+  return passed;
+}
+
+export async function createFlowContext(cwd: string): Promise<SessionContext> {
+  const context = await createSessionContext(cwd);
+
+  await requireSupabase(context);
+
+  return context;
+}

@@ -1,0 +1,13 @@
+# 설명: 답변을 받지 못해 다시 시도할 수 있는 대화
+# 계정: member
+# AI: 고정
+appId: ${APP_ID}
+---
+- runFlow: chat.yaml
+- tapOn:
+    id: "chat-input"
+- inputText: "fail"
+- tapOn: "보내기"
+- extendedWaitUntil:
+    visible: "다시 시도하기"
+    timeout: 15000

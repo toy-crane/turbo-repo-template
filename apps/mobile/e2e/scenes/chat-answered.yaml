@@ -1,0 +1,13 @@
+# 설명: 질문 하나에 답변을 받은 대화
+# 계정: member
+# AI: 고정
+appId: ${APP_ID}
+---
+- runFlow: chat.yaml
+- tapOn:
+    id: "chat-input"
+- inputText: "hello"
+- tapOn: "보내기"
+- extendedWaitUntil:
+    visible: "답변 복사"
+    timeout: 15000

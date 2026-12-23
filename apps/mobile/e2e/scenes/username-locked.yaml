@@ -1,0 +1,9 @@
+# 설명: 아이디를 방금 바꿔 30일 동안 다시 바꿀 수 없는 프로필 화면
+# 계정: locked
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+- openLink: ${SCHEME}://settings/profile
+- extendedWaitUntil:
+    visible: ".*부터 아이디를 다시 바꿀 수 있어요.*"
+    timeout: 15000

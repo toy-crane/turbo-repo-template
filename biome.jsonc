@@ -6,6 +6,14 @@
   ],
   "overrides": [
     {
+      // Maestro runs these files with its own globals; `EMAIL` is passed in by
+      // `bun run e2e`.
+      "includes": ["apps/mobile/e2e/**/*.js"],
+      "javascript": {
+        "globals": ["EMAIL", "http", "json", "output"]
+      }
+    },
+    {
       // Biome parses only the frontmatter of an .astro file, so anything the
       // template alone uses reads as dead code. `astro check` runs these two
       // checks with the template included, so turning them off here loses no

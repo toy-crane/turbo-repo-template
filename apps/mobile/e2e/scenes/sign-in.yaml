@@ -1,0 +1,5 @@
+# 설명: 로그인 방법을 고르는 첫 화면
+# 계정: 없음
+appId: ${APP_ID}
+---
+- runFlow: ../flows/open-signed-out.yaml

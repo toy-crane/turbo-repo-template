@@ -1,0 +1,6 @@
+# 설명: 가입 직후 닉네임을 정하는 화면
+# 계정: new
+appId: ${APP_ID}
+---
+- runFlow: ../flows/enter.yaml
+- assertVisible: "닉네임을 정해 주세요"
