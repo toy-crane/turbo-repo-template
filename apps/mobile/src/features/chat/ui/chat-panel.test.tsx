@@ -150,12 +150,64 @@ jest.mock("@legendapp/list/keyboard", () => {
 });
 
 /**
- * The menu stands in for HeroUI's, which cannot show itself here: its content
- * lives in a portal host the raw test provider does not mount, and it will
- * not place itself until the trigger reports a measurement Jest never makes.
- * The stand-in keeps the part this panel owns — a long press asks the trigger
- * to open, and the items call back — and leaves the real gesture, placement
- * and outside-press to the device checks the spec lists.
+ * The system draws the message menu, so nothing of it renders here. The
+ * stand-in keeps the contract the panel relies on: the menu opens on a long
+ * press only when asked to, and choosing an item reports that item's id. The
+ * real gesture, placement and outside-press belong to the device checks.
+ */
+jest.mock("@expo/ui/community/menu", () => {
+  const React = require("react") as typeof import("react");
+  const { Pressable, Text, View } =
+    require("react-native") as typeof import("react-native");
+
+  return {
+    MenuView: ({
+      actions,
+      children,
+      onPressAction,
+      shouldOpenOnLongPress,
+    }: import("@expo/ui/community/menu").MenuComponentProps) => {
+      const [isOpen, setIsOpen] = React.useState(false);
+      const open = () => setIsOpen(true);
+
+      return React.createElement(
+        View,
+        null,
+        React.createElement(
+          Pressable,
+          shouldOpenOnLongPress ? { onLongPress: open } : { onPress: open },
+          children
+        ),
+        isOpen
+          ? React.createElement(
+              View,
+              { testID: "chat-message-menu" },
+              actions.map(({ id, title }) =>
+                React.createElement(
+                  Pressable,
+                  {
+                    key: title,
+                    onPress: () =>
+                      onPressAction?.({
+                        nativeEvent: { event: id ?? title },
+                      }),
+                  },
+                  React.createElement(Text, null, title)
+                )
+              )
+            )
+          : null
+      );
+    },
+  };
+});
+
+/**
+ * The side chat list still uses HeroUI's menu, which cannot show itself here:
+ * its content lives in a portal host the raw test provider does not mount, and
+ * it will not place itself until the trigger reports a measurement Jest never
+ * makes. The stand-in keeps the part this panel owns — the count asks the
+ * trigger to open, and the items call back.
  */
 jest.mock("heroui-native/menu", () => {
   const React = require("react") as typeof import("react");
@@ -308,14 +360,9 @@ function enteringRows() {
     .map((row) => row.props.entering !== undefined);
 }
 
-/**
- * The long press asks the trigger to open through a ref rather than through
- * state React already knows about, so the flush has to be asked for.
- */
+/** A real press, so a message that takes no touches is not pressed either. */
 async function longPressMessage() {
-  await act(() => {
-    fireEvent(screen.getByTestId("chat-message-user"), "longPress");
-  });
+  await userEvent.setup().longPress(screen.getByTestId("chat-message-user"));
 }
 
 async function scrollAwayFromLatest() {

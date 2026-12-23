@@ -3,7 +3,7 @@
 ## 결정
 
 - 사용자가 React Native UI의 일반 버튼으로 시작한 작업은 같은 버튼에서 진행 중임을 표시한다. 버튼의 원래 문구와 크기를 유지하고, 작업 아이콘이 있던 자리나 문구 앞에 작은 회전 진행 표시를 둔다.
-- React Native UI는 HeroUI Native를 감싼 프로젝트 공통 `Button`을 사용한다. `isPending`은 이 버튼의 상태이며 별도 `PendingButton`이나 `CTAButton`을 만들지 않는다.
+- React Native UI는 앱이 소유한 프로젝트 공통 `Button`을 사용한다. `isPending`은 이 버튼의 상태이며 별도 `PendingButton`이나 `CTAButton`을 만들지 않는다.
 - 프로젝트 공통 `Button`은 너비를 정하지 않는다. 전폭, 내용 너비와 정렬은 버튼을 배치하는 화면이 정한다.
 - `isPending`인 버튼은 같은 작업을 다시 시작할 수 없고 화면 읽기 기능에 `busy`와 `disabled` 상태를 함께 전달한다. 화면 상태나 데이터 변경 계층도 같은 화면 프레임에 들어온 중복 실행을 막는다.
 - 사용자가 버튼을 누르지 않아 자동으로 시작한 작업은 처리하는 대상이 진행 상태를 소유한다. 기존 내용과 관계없는 새 줄에 진행 표시를 추가하지 않는다.
@@ -26,7 +26,7 @@
 
 진행 상태를 작업이 시작된 버튼이나 처리되는 대상에 두면 무엇을 기다리는지 바로 연결된다. 원래 문구와 크기를 유지하면 버튼이 움직이거나 작업의 뜻이 사라지지 않는다. 반대로 자동 작업의 진행 표시를 새 줄에 추가하면 어떤 요소와 연결되는지 알기 어렵고 화면 높이도 바뀐다.
 
-하나의 공통 버튼이 HeroUI Native, 네이티브 셸과 `@expo/ui`를 모두 감싸면 각 렌더러가 제공하는 상태, 배치와 접근성 표현을 잃는다. 공통으로 유지할 것은 진행 상태의 의미이며, 실제 표시는 화면의 주 렌더러가 담당한다.
+하나의 공통 버튼이 React Native UI, 네이티브 셸과 `@expo/ui`를 모두 감싸면 각 렌더러가 제공하는 상태, 배치와 접근성 표현을 잃는다. 공통으로 유지할 것은 진행 상태의 의미이며, 실제 표시는 화면의 주 렌더러가 담당한다.
 
 문구를 바꾸면 같은 컨트롤이 상태마다 다른 이름을 갖는다. Apple 설정 앱은 행의 이름을 고정한 채 상태를 별도 요소나 값으로 붙인다. 이 앱의 React Native `Button`도 처음부터 문구와 크기를 유지하고 표시만 바꿔 왔으므로 `@expo/ui` 화면만 다른 규칙을 쓸 이유가 없다.
 
@@ -36,7 +36,6 @@ Android에서 Material 3 Expressive의 `LoadingIndicator`를 쓰지 않는 이�
 
 ## 재검토 조건
 
-- HeroUI Native가 문구, 크기와 접근성을 유지하는 공식 진행 중 상태를 제공한다.
 - `@expo/ui`가 iOS와 Android에서 같은 방식으로 쓸 수 있는 버튼 진행 상태와 접근성 상태를 제공한다.
 - `@expo/ui`가 행이나 버튼에 `busy` 상태를 직접 제공한다.
 - `@expo/ui`가 Compose에 `liveRegion`이나 `stateDescription` modifier를 제공한다. Google이 권하는 방법이므로 나오면 Android 알림을 그쪽으로 옮긴다.
@@ -55,7 +54,7 @@ Android에서 Material 3 Expressive의 `LoadingIndicator`를 쓰지 않는 이�
 
 ## 보존할 근거
 
-- 설치된 HeroUI Native `1.0.8`의 `Button`은 별도 진행 중 속성이 없고 자식으로 `Spinner`를 조합한다. 버튼 기본 스타일은 높이와 가로 여백을 정하지만 너비는 정하지 않는다.
+- 공통 `Button`의 바깥 상자는 가로 방향(`flex-row`)이어야 한다. 세로 방향이면 문구 앞 진행 표시의 `right: 100%`가 문구가 아니라 버튼 너비를 기준으로 계산되어 화면 밖에 놓인다. Jest는 배치를 계산하지 않아 이 문제를 잡지 못한다. 2026-12-23 iOS Simulator와 Android Emulator에서 확인했다.
 - 검증에 사용한 `@expo/ui 57.0.11`의 범용 `Button`은 `disabled`와 사용자 지정 자식을 지원하지만 진행 중 또는 `busy` 속성을 제공하지 않는다. `ButtonProps`는 `children`, `label`, `onPress`, `variant`만 선언하고 `disabled`는 `UniversalBaseProps`에서 온다.
 - [SEED 로딩 지침](https://seed-design.io/docs/guidelines/loading)은 1초 안에 끝나는 작업에 별도 로딩 표시를 권하지 않으며, [Progress Circle 지침](https://seed-design.io/docs/components/progress-circle)은 표시 위치가 로딩 범위를 나타낸다고 설명한다.
 - [Apple 진행 표시 지침](https://developer.apple.com/design/human-interface-guidelines/progress-indicators)은 진행 표시를 일관된 자리에 두라고 안내한다. 컨트롤 바로 옆에 두라는 문장은 macOS 절에 있으므로 iOS 규칙으로 인용하지 않는다.

@@ -1,73 +1,107 @@
-import {
-  type ButtonRootProps,
-  type ButtonSize,
-  type ButtonVariant,
-  Button as HeroButton,
-} from "heroui-native/button";
-import { type ThemeColor, useThemeColor } from "heroui-native/hooks";
-import { cn } from "heroui-native/utils";
 import { type ReactNode, useCallback, useRef } from "react";
 import {
   ActivityIndicator,
   type LayoutChangeEvent,
+  Pressable,
+  type PressableProps,
   type PressableStateCallbackType,
+  Text,
   View,
 } from "react-native";
 
-type OmitButtonState<T> = T extends ButtonRootProps
-  ? Omit<T, "children" | "isDisabled" | "onLayout">
-  : never;
+import { cn } from "./cn";
 
-export type ButtonProps = OmitButtonState<ButtonRootProps> & {
+type ButtonSize = "lg" | "md" | "sm";
+
+type ButtonVariant =
+  | "danger"
+  | "danger-soft"
+  | "ghost"
+  | "outline"
+  | "primary"
+  | "secondary"
+  | "tertiary";
+
+export interface ButtonProps
+  extends Omit<PressableProps, "children" | "disabled"> {
   children: ReactNode;
+  className?: string;
   isDisabled?: boolean;
   isPending?: boolean;
-  onLayout?: (event: LayoutChangeEvent) => void;
+  size?: ButtonSize;
   startContent?: ReactNode;
+  variant?: ButtonVariant;
+}
+
+const VARIANT_CLASS_NAME: Record<
+  ButtonVariant,
+  { label: string; root: string; spinner: string }
+> = {
+  danger: {
+    label: "text-danger-foreground",
+    root: "bg-danger active:bg-danger-hover",
+    spinner: "accent-danger-foreground",
+  },
+  "danger-soft": {
+    label: "text-danger-soft-foreground",
+    root: "bg-danger-soft active:bg-danger-soft-hover",
+    spinner: "accent-danger-soft-foreground",
+  },
+  ghost: {
+    label: "text-default-foreground",
+    root: "bg-transparent active:bg-default-soft",
+    spinner: "accent-default-foreground",
+  },
+  outline: {
+    label: "text-default-foreground",
+    root: "border border-border bg-transparent active:bg-default-soft",
+    spinner: "accent-default-foreground",
+  },
+  primary: {
+    label: "text-accent-foreground",
+    root: "bg-accent active:bg-accent-hover",
+    spinner: "accent-accent-foreground",
+  },
+  secondary: {
+    label: "text-accent-soft-foreground",
+    root: "bg-default active:bg-default-hover",
+    spinner: "accent-accent-soft-foreground",
+  },
+  tertiary: {
+    label: "text-default-foreground",
+    root: "bg-default active:bg-default-hover",
+    spinner: "accent-default-foreground",
+  },
 };
 
-const SPINNER_COLOR: Record<ButtonVariant, ThemeColor> = {
-  danger: "danger-foreground",
-  "danger-soft": "danger-soft-foreground",
-  ghost: "default-foreground",
-  outline: "default-foreground",
-  primary: "accent-foreground",
-  secondary: "accent-soft-foreground",
-  tertiary: "default-foreground",
-};
-
-const DYNAMIC_TYPE_CLASS_NAME: Record<
+/**
+ * Heights are minimums and the label is never capped, so the box grows with
+ * the system text size instead of clipping it. The side padding leaves room
+ * for the leading slot, which hangs outside the centred label.
+ */
+const SIZE_CLASS_NAME: Record<
   ButtonSize,
-  { idle: string; pending: string }
+  { label: string; leading: string; root: string }
 > = {
   lg: {
-    idle: "relative h-auto! min-h-14 px-9! py-3.5",
-    pending: "relative min-h-14 px-9! py-3.5",
+    label: "text-lg",
+    leading: "-translate-x-2.5",
+    root: "min-h-14 rounded-4xl px-9 py-3.5",
   },
   md: {
-    idle: "relative h-auto! min-h-12 px-8! py-3",
-    pending: "relative min-h-12 px-8! py-3",
+    label: "text-base",
+    leading: "-translate-x-2",
+    root: "min-h-12 rounded-3xl px-8 py-3",
   },
   sm: {
-    idle: "relative h-auto! min-h-10 px-[30px]! py-2.5",
-    pending: "relative min-h-10 px-[30px]! py-2.5",
+    label: "text-sm",
+    leading: "-translate-x-1.5",
+    root: "min-h-10 rounded-3xl px-[30px] py-2.5",
   },
 };
 
-const LEADING_SLOT_CLASS_NAME: Record<ButtonSize, string> = {
-  lg: "absolute right-full top-1/2 size-4 -translate-x-2.5 -translate-y-2",
-  md: "absolute right-full top-1/2 size-4 -translate-x-2 -translate-y-2",
-  sm: "absolute right-full top-1/2 size-4 -translate-x-1.5 -translate-y-2",
-};
-
-function getDynamicTypeClassName(
-  size: ButtonSize,
-  pendingSize: { height: number; width: number } | undefined
-) {
-  return pendingSize
-    ? DYNAMIC_TYPE_CLASS_NAME[size].pending
-    : DYNAMIC_TYPE_CLASS_NAME[size].idle;
-}
+/** iOS's own corner shape. Tailwind has no utility for it. */
+const CORNER_STYLE = { borderCurve: "continuous" } as const;
 
 /**
  * The app's general React Native button.
@@ -89,7 +123,8 @@ export function Button({
   variant = "primary",
   ...props
 }: ButtonProps) {
-  const spinnerColor = useThemeColor(SPINNER_COLOR[variant]);
+  const variantClassName = VARIANT_CLASS_NAME[variant];
+  const sizeClassName = SIZE_CLASS_NAME[size];
   const effectiveDisabled = isDisabled || isPending;
   const idleSize = useRef<{ height: number; width: number } | undefined>(
     undefined
@@ -98,7 +133,6 @@ export function Button({
     (event: LayoutChangeEvent) => {
       if (!isPending) {
         const { height, width } = event.nativeEvent.layout;
-
         idleSize.current = { height, width };
       }
       onLayout?.(event);
@@ -106,45 +140,66 @@ export function Button({
     [isPending, onLayout]
   );
   const pendingSize = isPending ? idleSize.current : undefined;
-  const dynamicTypeClassName = getDynamicTypeClassName(size, pendingSize);
   const resolvedStyle =
     typeof style === "function"
-      ? (state: PressableStateCallbackType) => [style(state), pendingSize]
-      : [style, pendingSize];
+      ? (state: PressableStateCallbackType) => [
+          CORNER_STYLE,
+          style(state),
+          pendingSize,
+        ]
+      : [CORNER_STYLE, style, pendingSize];
 
   return (
-    <HeroButton
+    <Pressable
+      accessibilityRole="button"
       {...props}
       accessibilityState={{
         ...accessibilityState,
         busy: isPending,
         disabled: effectiveDisabled,
       }}
-      className={cn(dynamicTypeClassName, className)}
-      isDisabled={effectiveDisabled}
+      className={cn(
+        // A row, because in a column the leading slot's `right-full` resolves
+        // against the button's width and lands outside the screen.
+        "flex-row items-center justify-center active:scale-[0.985] disabled:opacity-50",
+        variantClassName.root,
+        sizeClassName.root,
+        className
+      )}
+      disabled={effectiveDisabled}
       onLayout={handleLayout}
-      size={size}
       style={resolvedStyle}
-      variant={variant}
     >
       <View className="relative shrink items-center justify-center">
         <View
           accessibilityElementsHidden
-          className={LEADING_SLOT_CLASS_NAME[size]}
+          className={cn(
+            "absolute top-1/2 right-full size-4 -translate-y-2",
+            sizeClassName.leading
+          )}
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
           testID="button-leading-content"
         >
           {isPending ? (
-            <ActivityIndicator color={spinnerColor} size="small" />
+            <ActivityIndicator
+              colorClassName={variantClassName.spinner}
+              size="small"
+            />
           ) : (
             startContent
           )}
         </View>
-        <HeroButton.Label className="shrink text-center">
+        <Text
+          className={cn(
+            "shrink text-center",
+            sizeClassName.label,
+            variantClassName.label
+          )}
+        >
           {children}
-        </HeroButton.Label>
+        </Text>
       </View>
-    </HeroButton>
+    </Pressable>
   );
 }
