@@ -16,7 +16,7 @@ export function UpdateRequiredScreen({ storeUrl }: { storeUrl: string }) {
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="flex-1 justify-center gap-6 px-6"
+      contentContainerClassName="grow justify-center gap-6 px-6"
       testID="update-required"
     >
       <View className="gap-3">

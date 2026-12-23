@@ -21,7 +21,7 @@ export function ProfileUnavailableScreen({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="flex-1 justify-center gap-6 px-6"
+      contentContainerClassName="grow justify-center gap-6 px-6"
       testID="profile-unavailable"
     >
       <View className="gap-3">
