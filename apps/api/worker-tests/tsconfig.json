@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    // cloudflare.config.ts is loaded by Node, which wants real file names.
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "types": ["@cloudflare/vitest-plugin/types"]
+  },
+  "include": [".", "../.cloudflare/types", "../*.config.ts"]
+}

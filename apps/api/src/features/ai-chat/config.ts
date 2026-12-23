@@ -1,4 +1,7 @@
-export const MODEL_ENV = "AI_GATEWAY_MODEL";
+import { openai } from "@ai-sdk/openai";
+import type { LanguageModel } from "ai";
+
+export const MODEL_ENV = "OPENAI_MODEL";
 
 /**
  * The model this feature calls, read from configuration rather than the
@@ -6,19 +9,19 @@ export const MODEL_ENV = "AI_GATEWAY_MODEL";
  *
  * Reading it per request rather than at import time is what keeps `/health`
  * answering while the AI configuration is missing or wrong: only the AI route
- * ever asks for this value. `@supabase/server` and the AI SDK own the rest of
- * the server's environment — `SUPABASE_URL`, `SUPABASE_JWKS_URL` and
- * `AI_GATEWAY_API_KEY` are read by those packages, so this file does not repeat
- * them.
+ * ever asks for this value. `@supabase/server` and `@ai-sdk/openai` read the
+ * rest of the server's environment themselves, so this file does not repeat
+ * those names. Workers fills `process.env` from the Worker's own variables and
+ * secrets.
  */
-export function resolveModelId(): string {
+export function resolveModel(): LanguageModel {
   const modelId = process.env[MODEL_ENV]?.trim();
 
   if (!modelId) {
     throw new Error(
-      `${MODEL_ENV} is not set. Copy apps/api/.env.example to apps/api/.env.local and set a provider/model identifier.`
+      `${MODEL_ENV} is not set. Set it in apps/api/cloudflare.config.ts.`
     );
   }
 
-  return modelId;
+  return openai(modelId);
 }

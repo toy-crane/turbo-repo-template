@@ -21,6 +21,9 @@ coverage
 # Vercel
 .vercel
 
+# Cloudflare
+.cloudflare
+
 # Build Outputs
 .next/
 out/

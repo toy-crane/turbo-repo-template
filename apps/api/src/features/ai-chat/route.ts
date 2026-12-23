@@ -1,16 +1,18 @@
+import type { OpenAILanguageModelResponsesOptions } from "@ai-sdk/openai";
+import { zValidator } from "@hono/zod-validator";
 import { withSupabase } from "@supabase/server/adapters/hono";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
   type LanguageModel,
-  safeValidateUIMessages,
   streamText,
   toUIMessageStream,
 } from "ai";
 import { Hono, type MiddlewareHandler } from "hono";
 
 import { logRequestAbort, logRequestFailure } from "../../shared/request-log";
-import { resolveModelId } from "./config";
+import { resolveModel } from "./config";
+import { chatRequestSchema } from "./request";
 
 export interface AiChatDependencies {
   /**
@@ -19,8 +21,8 @@ export interface AiChatDependencies {
    */
   authMiddleware?: MiddlewareHandler;
   /**
-   * The model to call. Left unset, the server reads `AI_GATEWAY_MODEL` per
-   * request, which is also what keeps tests off the real AI Gateway.
+   * The model to call. Left unset, the server reads `OPENAI_MODEL` per
+   * request. Tests set it so that they never reach OpenAI.
    */
   model?: LanguageModel;
 }
@@ -57,49 +59,65 @@ export function createAiChatRoutes(dependencies: AiChatDependencies = {}) {
     await next();
   };
 
-  return new Hono().post("/", requireUser, requireCurrentUser, async (c) => {
-    const body: unknown = await c.req.json().catch(() => null);
-    const messages = await safeValidateUIMessages({
-      messages: (body as { messages?: unknown } | null)?.messages,
-    });
+  return new Hono().post(
+    "/",
+    requireUser,
+    requireCurrentUser,
+    // After authentication, so a stranger learns nothing about the body, and
+    // before the model, so a bad request never costs a generation.
+    zValidator("json", chatRequestSchema, (result, c) => {
+      if (!result.success) {
+        return c.json({ error: "Invalid request body." }, 400);
+      }
+    }),
+    async (c) => {
+      const { messages } = c.req.valid("json");
 
-    // Returning here is what keeps a malformed body from reaching the model,
-    // so a bad request never costs a generation.
-    if (!messages.success) {
-      return c.json({ error: "Invalid request body." }, 400);
-    }
-
-    const result = streamText({
       // The request's own signal: when the app stops generation or the
       // connection drops, the model call stops burning tokens with it.
-      abortSignal: c.req.raw.signal,
-      messages: await convertToModelMessages(messages.data),
-      model: dependencies.model ?? resolveModelId(),
-      onAbort: () => {
-        logRequestAbort(c.req.method, c.req.path);
-      },
-      // A provider failure after the response has started does not throw, so
-      // `app.onError` never sees it. Without this the AI SDK's own default runs
-      // `console.error(error)` on an error whose properties carry the request
-      // it sent — the person's whole conversation — straight into the server
-      // log.
-      onError: ({ error }) => {
-        logRequestFailure(c.req.method, c.req.path, error);
-      },
-    });
+      const { signal } = c.req.raw;
 
-    // The standalone helpers, not `result.toUIMessageStreamResponse()`: the
-    // methods on the result are deprecated in ai 7 and go away in the next
-    // major. Same bytes on the wire, and `toUIMessageStream` still masks
-    // provider error text by default.
-    return createUIMessageStreamResponse({
-      stream: toUIMessageStream({
-        // Explicit rather than the default: the response contract is text
-        // only, and it has to hold even if `AI_GATEWAY_MODEL` is switched to
-        // a reasoning model later.
-        sendReasoning: false,
-        stream: result.stream,
-      }),
-    });
-  });
+      // Not `streamText`'s `onAbort`: nobody reads the stream once the app has
+      // hung up, so on Workers the request ends before that callback runs.
+      signal.addEventListener("abort", () => {
+        logRequestAbort(c.req.method, c.req.path);
+      });
+
+      const result = streamText({
+        abortSignal: signal,
+        messages: await convertToModelMessages(messages),
+        model: dependencies.model ?? resolveModel(),
+        // A provider failure after the response has started does not throw, so
+        // `app.onError` never sees it. Without this the AI SDK's own default
+        // runs `console.error(error)` on an error whose properties carry the
+        // request it sent — the person's whole conversation — straight into
+        // the server log.
+        onError: ({ error }) => {
+          logRequestFailure(c.req.method, c.req.path, error);
+        },
+        providerOptions: {
+          openai: {
+            // OpenAI keeps every response for later retrieval unless told not
+            // to. The app sends the whole conversation each time, so nothing
+            // here needs a copy to stay there.
+            store: false,
+          } satisfies OpenAILanguageModelResponsesOptions,
+        },
+      });
+
+      // The standalone helpers, not `result.toUIMessageStreamResponse()`: the
+      // methods on the result are deprecated in ai 7 and go away in the next
+      // major. Same bytes on the wire, and `toUIMessageStream` still masks
+      // provider error text by default.
+      return createUIMessageStreamResponse({
+        stream: toUIMessageStream({
+          // Explicit rather than the default: the response contract is text
+          // only, and it has to hold whether or not `OPENAI_MODEL` names a
+          // reasoning model.
+          sendReasoning: false,
+          stream: result.stream,
+        }),
+      });
+    }
+  );
 }

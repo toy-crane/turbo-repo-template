@@ -23,6 +23,8 @@
 - Hono 관련 작업을 시작할 때 `.agents/context/hono/llms.txt`에서 공식 문서 경로를 확인한다.
 - 최신 문서는 `bunx @hono/cli@0.1.11 docs [path]`로 읽고, 주제 검색은 `bunx @hono/cli@0.1.11 search <query>`를 사용한다.
 - 로컬 `llms.txt`는 Hono가 제공하는 `https://hono.dev/llms.txt`의 사본이다. Hono를 올릴 때 공식 원본으로 갱신한다.
+- `apps/api`는 Cloudflare Workers에서 실행한다. 설정은 `apps/api/cloudflare.config.ts`에 두고 `cf` CLI를 쓴다. Wrangler와 `wrangler.jsonc`를 추가하지 않는다.
+- Cloudflare 문서는 <https://developers.cloudflare.com/cf/llms.txt>에서 찾는다. 문서가 Wrangler 명령만 보여 주면 `cf` 명령으로 바꿔 쓴다.
 
 # Astro 개발
 

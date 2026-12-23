@@ -1178,21 +1178,18 @@ export async function startSession({
   const started: number[] = [];
 
   try {
-    // Not `bun run --cwd apps/api dev`: that script pins `BUN_PORT` inline,
-    // which would put every worktree's API back on the same port.
     const apiPid = spawnSession({
       argv: [
-        process.execPath,
-        "--hot",
-        join(
-          context.apiDirectory,
-          "src",
-          // Journey tests need the same server with a fixed AI answer.
-          fixedAi ? "fixed-ai.ts" : "index.ts"
-        ),
+        join(context.apiDirectory, "node_modules", ".bin", "cf"),
+        "dev",
+        // Every worktree has its own port; vite.config.ts only names one.
+        "--port",
+        String(api),
+        // Journey tests need the same server with a fixed AI answer.
+        ...(fixedAi ? ["--mode", "fixed-ai"] : []),
       ],
       cwd: context.apiDirectory,
-      env: { ...env, BUN_PORT: String(api) },
+      env,
       logPath: logs.api,
     });
 

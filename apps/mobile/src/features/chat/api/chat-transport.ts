@@ -1,17 +1,17 @@
-import { getMobileEnv } from "@env";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { fetch as expoFetch } from "expo/fetch";
+import type { InferRequestType } from "hono/client";
 
-export const CHAT_API_PATH = "/ai/chat";
+import { apiFetch, createApiClient } from "@/shared/api/client";
 
-const TRAILING_SLASHES = /\/+$/;
+type ChatRequest = InferRequestType<
+  ReturnType<typeof createApiClient>["ai"]["chat"]["$post"]
+>["json"];
 
 /**
  * How the app talks to `POST /ai/chat`.
  *
- * The address is one the Simulator and the Emulator have to actually reach, so
- * it stays a value the person sets per machine. The shared mobile environment
- * contract validates it before Expo starts or builds the app.
+ * The AI SDK sends the request and reads the stream. Hono RPC gives it the
+ * address and checks that the body is one the server accepts.
  *
  * `getAccessToken` is a function rather than a token because the transport
  * resolves `headers` on every send. Passing the token itself would freeze
@@ -21,18 +21,16 @@ const TRAILING_SLASHES = /\/+$/;
 export function createChatTransport(
   getAccessToken: () => string | undefined
 ): DefaultChatTransport<UIMessage> {
-  const { EXPO_PUBLIC_API_URL: baseUrl } = getMobileEnv();
-
   return new DefaultChatTransport<UIMessage>({
-    api: `${baseUrl.replace(TRAILING_SLASHES, "")}${CHAT_API_PATH}`,
-    // `expo/fetch` is what delivers the response in pieces on iOS and Android.
-    // The global fetch in React Native waits for the whole body first, which
-    // would turn a stream into a single late answer.
-    fetch: expoFetch as unknown as typeof globalThis.fetch,
+    api: createApiClient().ai.chat.$url().href,
+    fetch: apiFetch,
     headers: (): Record<string, string> => {
       const accessToken = getAccessToken();
 
       return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
     },
+    prepareSendMessagesRequest: ({ messages }) => ({
+      body: { messages } satisfies ChatRequest,
+    }),
   });
 }

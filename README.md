@@ -584,14 +584,13 @@ bun run agent-device:doctor
 
 ## AI 채팅 API
 
-`apps/api`는 Hono 앱이며 모바일 앱과 다른 Vercel 프로젝트에 배포합니다.
+`apps/api`는 Hono 앱이며 Cloudflare Workers에 배포합니다. 로컬에서도 같은 Workers 런타임으로 실행합니다.
 `GET /health`는 인증 없이 서버 상태만 알려 주고, `POST /ai/chat`은 로그인한 사용자의 access token을 요구합니다.
 
 1. [apps/api/.env.example](apps/api/.env.example)을 참고해 `apps/api/.env.local`을 만듭니다.
 
    ```dotenv
-   AI_GATEWAY_API_KEY=<Vercel AI Gateway 키>
-   AI_GATEWAY_MODEL=openai/gpt-4.1-nano
+   OPENAI_API_KEY=<OpenAI API 키>
    SUPABASE_URL=http://127.0.0.1:54321
    SUPABASE_JWKS_URL=http://localhost:54321/auth/v1/.well-known/jwks.json
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
@@ -599,7 +598,7 @@ bun run agent-device:doctor
 
 2. 서버를 실행합니다. 3900 포트로 뜹니다.
    Next.js가 3000을 잡고 겹칠 때마다 1씩 올려 찾기 때문에 3000번대 앞쪽을 피했습니다.
-   다른 포트를 쓰려면 `BUN_PORT`를 지정합니다.
+   다른 포트를 쓰려면 끝에 `--port <번호>`를 붙입니다.
 
    ```bash
    bun run --cwd apps/api dev
@@ -615,8 +614,28 @@ bun run agent-device:doctor
 
    값을 바꾼 뒤에는 Metro를 다시 시작해야 번들에 반영됩니다.
 
-모델은 서버 설정입니다. 모바일 앱은 모델을 고르지 않고 요청에 모델 이름을 넣지 않습니다.
+모델은 서버 설정입니다. [apps/api/cloudflare.config.ts](apps/api/cloudflare.config.ts)의 `OPENAI_MODEL`에서 바꿉니다.
+모바일 앱은 모델을 고르지 않고 요청에 모델 이름을 넣지 않습니다.
 대화는 `useChat()` 메모리에만 있으므로 앱을 다시 시작하면 사라집니다.
+
+### 배포
+
+Worker 이름은 루트 `package.json`의 `name` 뒤에 `-api`를 붙인 값입니다. 먼저 `bun run setup`으로 이름을 정하세요.
+
+1. Cloudflare에 로그인합니다.
+
+   ```bash
+   bun run --cwd apps/api cf auth login
+   ```
+
+2. `apps/api/.env.production.local`에 `.env.example`과 같은 이름으로 운영 값을 적습니다. Git은 이 파일을 무시합니다.
+3. 처음에는 값과 함께 배포합니다.
+
+   ```bash
+   bun run --cwd apps/api deploy --secrets-file .env.production.local
+   ```
+
+그다음부터는 `bun run --cwd apps/api deploy`만 실행합니다. `--dry-run`을 붙이면 배포하지 않고 빌드와 설정만 확인합니다.
 
 ## 로컬 Supabase 스택
 
