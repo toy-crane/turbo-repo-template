@@ -7,7 +7,7 @@
 - 컴포넌트 테스트는 접근성 역할과 사용자 동작을 기준으로 작성하며, UI 스냅샷 테스트를 기본 전략으로 사용하지 않는다.
 - 실제 앱 검증에는 모노레포 루트에 정확한 버전으로 고정한 `agent-device` CLI와 공식 Skill을 사용한다.
 - Codex와 Claude는 프로젝트에 설치된 Skill과 터미널 CLI를 사용한다. `agent-device` MCP와 Plugin은 기본 구성에 포함하지 않는다.
-- 초기 E2E 구성에는 Maestro를 추가하지 않는다. 먼저 `agent-device`로 Development Build를 탐색·검증하고, 반복 가치가 확인된 흐름만 재현 가능한 테스트로 고정한다.
+- 끊기면 안 되는 사용자 흐름은 Maestro 여정 테스트로 고정한다. 규칙은 [장면과 여정 테스트](scenes-and-journeys.md)가 정한다.
 
 ## 경계
 
@@ -19,11 +19,10 @@
 
 ## 이유
 
-`jest-expo`와 React Native Testing Library는 Expo가 안내하는 표준 단위·컴포넌트 테스트 조합이며, 기기 없이 빠른 피드백을 제공한다. `agent-device`는 같은 테스트로 확인할 수 없는 실제 앱 동작과 로그·스크린샷·성능 증거를 Development Build에서 수집한다. 두 계층을 분리하면 빠른 테스트와 네이티브 신뢰성을 함께 확보하면서 초기부터 별도의 E2E 프레임워크와 에이전트 연동 계층을 중복 운영하지 않아도 된다.
+`jest-expo`와 React Native Testing Library는 Expo가 안내하는 표준 단위·컴포넌트 테스트 조합이며, 기기 없이 빠른 피드백을 제공한다. `agent-device`는 같은 테스트로 확인할 수 없는 실제 앱 동작과 로그·스크린샷·성능 증거를 Development Build에서 수집한다. 두 계층을 분리하면 빠른 테스트와 네이티브 신뢰성을 함께 확보한다.
 
 ## 재검토 조건
 
-- 반복되는 핵심 사용자 흐름을 풀 리퀘스트나 CI에서 결정적으로 실행할 필요가 생길 때
 - 터미널 CLI만으로는 에이전트의 `agent-device` 사용을 안정적으로 제공할 수 없을 때
 - Cloud 에이전트가 로컬 또는 관리형 기기를 직접 검증해야 할 때
 - 여러 모바일 앱이 서로 다른 `agent-device` 버전을 요구할 때
