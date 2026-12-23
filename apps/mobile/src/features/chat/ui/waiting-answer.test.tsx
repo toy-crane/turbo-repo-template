@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { mockReducedMotion } from "@/shared/test/reduced-motion";
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { chatLabels } from "./chat-labels";
 import { WaitingAnswer } from "./waiting-answer";
 
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 test("문구는 띠가 지나갈 층과 함께 나온다", async () => {
-  await renderWithHeroUI(<WaitingAnswer />);
+  await renderWithProviders(<WaitingAnswer />);
 
   // Once as the mask and once as what the band runs over.
   expect(screen.queryAllByText(chatLabels.waiting).length).toBeGreaterThan(1);
@@ -23,7 +23,7 @@ test("문구는 띠가 지나갈 층과 함께 나온다", async () => {
 // dimming. The spec fixes it narrower than that, at 56px; how fast it travels
 // and how far belongs to the Development Build checks.
 test("밝은 띠는 글자보다 좁은 56px이다", async () => {
-  await renderWithHeroUI(<WaitingAnswer />);
+  await renderWithProviders(<WaitingAnswer />);
 
   expect(
     StyleSheet.flatten(screen.getByTestId("chat-waiting-sweep").props.style)
@@ -33,7 +33,7 @@ test("밝은 띠는 글자보다 좁은 56px이다", async () => {
 test("동작 줄이기를 켜면 움직임 없이 문구만 보여 준다", async () => {
   mockReducedMotion.isOn = true;
 
-  await renderWithHeroUI(<WaitingAnswer />);
+  await renderWithProviders(<WaitingAnswer />);
 
   expect(screen.getByText(chatLabels.waiting)).toBeOnTheScreen();
   expect(screen.getByTestId("chat-waiting").props.className).toContain(

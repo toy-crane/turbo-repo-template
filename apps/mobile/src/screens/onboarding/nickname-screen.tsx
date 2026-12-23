@@ -1,6 +1,3 @@
-import { Input } from "heroui-native/input";
-import { Label } from "heroui-native/label";
-import { TextField } from "heroui-native/text-field";
 import type { TextInputInstance } from "react-native";
 import { View } from "react-native";
 
@@ -9,6 +6,7 @@ import { AuthError, AuthLayout } from "@/features/auth/ui/auth-layout";
 import { onboardingLabels } from "@/features/auth/ui/onboarding-labels";
 import { useFocusOnArrival } from "@/shared/navigation/use-screen-arrival";
 import { Button } from "@/shared/ui/button";
+import { TextField } from "@/shared/ui/text-field";
 
 /**
  * The first of the two screens a new account sees.
@@ -40,20 +38,19 @@ export function NicknameScreen({ onNext }: { onNext: () => void }) {
       title="닉네임을 정해 주세요"
     >
       <View className="gap-2">
-        <TextField isInvalid={form.message !== undefined}>
-          <Label>{onboardingLabels.nickname}</Label>
-          <Input
-            accessibilityLabel={onboardingLabels.nickname}
-            autoComplete="nickname"
-            onChangeText={form.changeNickname}
-            onSubmitEditing={form.canContinue ? form.submit : undefined}
-            placeholder={onboardingLabels.nickname}
-            ref={inputRef}
-            returnKeyType="next"
-            testID="onboarding-nickname"
-            value={form.nickname}
-          />
-        </TextField>
+        <TextField
+          accessibilityLabel={onboardingLabels.nickname}
+          autoComplete="nickname"
+          isInvalid={form.message !== undefined}
+          label={onboardingLabels.nickname}
+          onChangeText={form.changeNickname}
+          onSubmitEditing={form.canContinue ? form.submit : undefined}
+          placeholder={onboardingLabels.nickname}
+          ref={inputRef}
+          returnKeyType="next"
+          testID="onboarding-nickname"
+          value={form.nickname}
+        />
 
         {form.message ? (
           <AuthError testID="onboarding-error-nickname">

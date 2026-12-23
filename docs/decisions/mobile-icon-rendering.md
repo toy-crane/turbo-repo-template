@@ -5,7 +5,6 @@
 - 네이티브 셸의 아이콘은 그 표면을 소유한 Expo Router의 탭·툴바·메뉴 아이콘 API가 렌더링한다.
 - `NativeTabs`에서는 하나의 아이콘 의미에 iOS SF Symbol과 Android Material Symbol 이름을 함께 지정한다. `NativeTabs.Trigger.Icon`의 `sf`와 `md`에 기본·선택 이름을 전달하고, iOS 전용 문자열만 공유 코드에 남기지 않는다.
 - React Native UI는 `lucide-react-native`를 감싼 프로젝트 공통 `Icon`을 사용한다. iOS와 Android에서 같은 의미에 같은 SVG 실루엣을 렌더링하며, 기능 코드는 `lucide-react-native`를 직접 불러오지 않는다.
-- HeroUI Native 컴포넌트가 기본 아이콘을 제공하는 자리는 해당 컴포넌트가 계속 소유한다. 제품 아이콘으로 바꿔야 할 요구가 확인될 때만 프로젝트 `Icon`으로 교체한다.
 - `@expo/ui`의 `Host` 안에서는 `@expo/ui`가 제공하는 `Icon`을 사용한다. 이 API는 iOS에서 SF Symbol을, Android에서 Material Symbol XML을 렌더링한다.
 - `Stack.Toolbar` 버튼의 아이콘은 `src/shared/ui/toolbar-icons.tsx`가 한곳에서 정의한다. 한 의미에 iOS SF Symbol 이름과 Android Material Symbol을 함께 적고, `icon` prop으로 넘긴다.
 - Android 툴바 아이콘은 `@expo/material-symbols`가 아이콘마다 내주는 XML 벡터 드로어블을 쓴다. 배율별 PNG를 저장소에 두지 않는다.
@@ -32,7 +31,6 @@
 ## 재검토 조건
 
 - Lucide에 중요한 제품 개념을 표현할 적절한 아이콘이 없거나 제품의 고유 아이콘 언어가 정해진다.
-- Lucide 아이콘이 HeroUI Native의 기본 아이콘과 한 화면에서 어울리지 않는다는 검증 결과가 나온다.
 - React Native UI에서도 플랫폼별 아이콘 차이가 기능 인식에 필요하다는 사용자 검증 결과가 나온다.
 - 실제 배포 빌드에서 `lucide-react-native`의 번들 크기나 렌더링 비용이 문제가 된다.
 - `@expo/material-symbols`에 필요한 아이콘이 없거나, alpha인 `Stack.Toolbar`의 아이콘 API가 바뀐다.
@@ -51,7 +49,7 @@
 
 - 설치된 Expo Router `NativeTabs`는 `Trigger.Icon`의 `sf`와 `md` 정의를 각 플랫폼의 네이티브 탭 아이콘으로 변환한다.
 - Expo SDK 57의 [`@expo/ui` `Icon`](https://docs.expo.dev/versions/v57.0.0/sdk/ui/universal/icon/)은 `Host` 안에서 iOS SF Symbol과 Android Material Symbol XML을 렌더링한다.
-- `react-native-svg`는 HeroUI Native의 직접 peer dependency로 이미 모바일 앱에 설치되어 있고, HeroUI Native의 기본 검색·닫기·체크 아이콘도 SVG로 렌더링한다.
+- `react-native-svg`는 `lucide-react-native`가 요구하는 peer dependency로 모바일 앱에 설치되어 있다.
 - Expo SDK 57의 `expo-symbols`는 Android에서 약 939KB인 기본 Material Symbols 폰트를 `expo-font`로 불러오고 완료 전에는 같은 크기의 빈 뷰를 렌더링한다.
 - 설치된 Expo Router의 `Stack.Toolbar.Button`은 아이콘을 iOS 심벌 이름 또는 Android 이미지 자산으로 받는다. Android 구현은 이미지 소스가 없으면 경고를 남기고 `null`을 반환한다. 그래서 아이콘을 빠뜨린 버튼은 화면에도 접근성 트리에도 나타나지 않는다.
 - Expo Router 문서의 [Stack.Toolbar](https://docs.expo.dev/router/advanced/stack-toolbar/)는 Android 아이콘의 권장 출처로 `@expo/material-symbols`를 지목하고, 두 플랫폼을 한 곳에서 쓰는 방법으로 `process.env.EXPO_OS` 분기를 안내한다. Metro가 이 값을 빌드 시점에 문자열로 바꾸고 맞지 않는 가지를 걷어낸다.

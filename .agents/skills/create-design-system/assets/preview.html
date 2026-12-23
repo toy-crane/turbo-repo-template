@@ -29,7 +29,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid color-mix(in srgb, var(--separator) 65%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
       background: var(--header-background);
       color: var(--header-foreground);
       backdrop-filter: blur(18px);
@@ -83,7 +83,7 @@
       min-height: 42px;
       padding: 0 18px;
       border: 0;
-      border-radius: var(--field-radius);
+      border-radius: var(--radius-field);
       background: var(--export-background);
       color: var(--export-foreground);
       font-weight: 780;
@@ -99,7 +99,7 @@
       width: min(1180px, calc(100% - 40px));
       margin: 0 auto;
       padding-top: 8px;
-      border-bottom: 1px solid var(--separator);
+      border-bottom: 1px solid var(--border);
       background: color-mix(in srgb, var(--background) 94%, transparent);
       backdrop-filter: blur(18px);
     }
@@ -132,8 +132,8 @@
     .spec-card {
       min-width: 0;
       padding: 22px;
-      border: 1px solid var(--separator);
-      border-radius: calc(var(--radius) * 3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-3xl);
       background: var(--surface);
       color: var(--surface-foreground);
       box-shadow: var(--surface-shadow);
@@ -185,7 +185,7 @@
     .swatch {
       aspect-ratio: .78;
       border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
-      border-radius: calc(var(--radius) * 1.65);
+      border-radius: calc(var(--radius-3xl) * 0.55);
     }
 
     .type-list { display: grid; gap: 12px; }
@@ -195,7 +195,7 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 10px;
-      border-bottom: 1px solid color-mix(in srgb, var(--separator) 30%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 30%, transparent);
     }
     .type-row:last-child { padding-bottom: 0; border-bottom: 0; }
     .type-row strong { letter-spacing: -.025em; }
@@ -209,7 +209,7 @@
       min-height: var(--control-height);
       padding: 0 20px;
       border: 1.5px solid var(--accent);
-      border-radius: var(--field-radius);
+      border-radius: var(--radius-field);
       background: var(--accent);
       color: var(--accent-foreground);
       font-weight: 750;
@@ -225,8 +225,8 @@
       gap: 11px;
       min-height: var(--control-height);
       padding: 0 16px;
-      border: 1px solid var(--separator);
-      border-radius: var(--field-radius);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-field);
       background: var(--background);
     }
     .search-field:focus-within {
@@ -266,8 +266,8 @@
     .chip {
       min-height: 38px;
       padding: 0 16px;
-      border: 1px solid var(--separator);
-      border-radius: var(--field-radius);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-field);
       background: var(--surface);
       color: var(--foreground);
       font-weight: 660;
@@ -290,7 +290,7 @@
       place-items: center;
       width: 66px;
       height: 66px;
-      border-radius: calc(var(--radius) * 2.25);
+      border-radius: calc(var(--radius-3xl) * 0.75);
       background: var(--feature-background);
       color: var(--feature-foreground);
       font-size: 28px;
@@ -304,7 +304,7 @@
       width: 42px;
       height: 42px;
       border: 0;
-      border-radius: var(--field-radius);
+      border-radius: var(--radius-field);
       background: var(--feature-background);
       color: var(--feature-foreground);
       font-size: 22px;
@@ -317,7 +317,7 @@
       align-items: center;
       gap: 12px;
       min-height: 60px;
-      border-bottom: 1px solid color-mix(in srgb, var(--separator) 42%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
     }
     .list-row:last-child { border-bottom: 0; }
     .list-icon {
@@ -325,7 +325,7 @@
       place-items: center;
       width: 36px;
       height: 36px;
-      border-radius: calc(var(--radius) * .5);
+      border-radius: calc(var(--radius-3xl) * 0.167);
       background: var(--surface-secondary);
       color: var(--accent);
       font-size: 12px;
@@ -345,7 +345,7 @@
       align-items: center;
       gap: 8px;
       padding: 9px 13px;
-      border-radius: var(--field-radius);
+      border-radius: var(--radius-field);
       font-weight: 720;
     }
     .state-badge::before {
@@ -367,8 +367,8 @@
     .mode-surface {
       min-height: 145px;
       padding: 17px;
-      border: 1px solid var(--separator);
-      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius-3xl) * 0.333);
     }
     .mode-surface.light { background: var(--light-sample-surface); color: var(--light-sample-foreground); }
     .mode-surface.dark { border-color: var(--dark-sample-border); background: var(--dark-sample-surface); color: var(--dark-sample-foreground); }
@@ -377,7 +377,7 @@
       display: block;
       flex: 1;
       height: 48px;
-      border-radius: calc(var(--radius) * .45);
+      border-radius: calc(var(--radius-3xl) * 0.15);
       background: var(--light-sample-accent);
     }
     .mode-blocks i:nth-child(2) { height: 64px; background: var(--secondary); }
@@ -407,8 +407,8 @@
       width: 100%;
       min-height: var(--control-height);
       padding: 0 15px;
-      border: 1px solid var(--separator);
-      border-radius: var(--field-radius);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-field);
       outline: 0;
       background: var(--surface);
       color: var(--foreground);
@@ -454,14 +454,14 @@
       align-items: center;
       gap: 14px;
       padding: 12px;
-      border: 1px solid var(--separator);
-      border-radius: calc(var(--radius) * 3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-3xl);
       background: var(--surface);
     }
     .pattern-thumb {
       width: 58px;
       aspect-ratio: 1;
-      border-radius: calc(var(--radius) * 1.8);
+      border-radius: calc(var(--radius-3xl) * 0.6);
       background: var(--pattern-background);
     }
     .pattern-item h4 { margin: 0 0 4px; font-size: 15px; }
@@ -770,16 +770,8 @@
           "--pattern-background": "linear-gradient(135deg, var(--surface-secondary), color-mix(in srgb, #728b68 28%, white))"
         },
         base: {
-          "--white": "#ffffff",
-          "--black": "#000000",
-          "--snow": "#fffaf7",
-          "--eclipse": "#202124",
-          "--border-width": "1px",
-          "--field-border-width": "1px",
-          "--radius": "6px",
-          "--field-radius": "999px",
-          "--opacity-disabled": "0.5",
-          "--theme": "default"
+          "--radius-3xl": "18px",
+          "--radius-field": "999px"
         },
         light: {
           "--background": "#f7f5f2",
@@ -787,36 +779,21 @@
           "--surface": "#ffffff",
           "--surface-foreground": "var(--foreground)",
           "--surface-secondary": "#fff0e4",
-          "--surface-secondary-foreground": "var(--foreground)",
-          "--surface-tertiary": "#f0ece7",
-          "--surface-tertiary-foreground": "var(--foreground)",
-          "--overlay": "#ffffff",
-          "--overlay-foreground": "var(--foreground)",
-          "--backdrop": "rgba(32, 33, 36, .20)",
           "--muted": "#6f7378",
           "--default": "#ebe7e2",
           "--default-foreground": "#202124",
           "--accent": "#ff6f0f",
           "--accent-foreground": "#ffffff",
           "--field-background": "#ffffff",
-          "--field-foreground": "#202124",
           "--field-placeholder": "#777b80",
-          "--field-border": "#d8d2ca",
           "--success": "#3d7a40",
           "--success-foreground": "#ffffff",
           "--warning": "#925a00",
-          "--warning-foreground": "#ffffff",
           "--danger": "#c92a22",
           "--danger-foreground": "#ffffff",
-          "--segment": "#ffffff",
-          "--segment-foreground": "#202124",
           "--border": "#ded8d1",
-          "--separator": "#c9c1b8",
-          "--focus": "#ff6f0f",
           "--link": "#b84100",
-          "--surface-shadow": "0 1px 2px rgba(32, 33, 36, .05)",
-          "--overlay-shadow": "0 14px 28px rgba(32, 33, 36, .12)",
-          "--field-shadow": "0 1px 2px rgba(32, 33, 36, .04)"
+          "--surface-shadow": "0 1px 2px rgba(32, 33, 36, .05)"
         },
         dark: {
           "--background": "#111214",
@@ -824,36 +801,21 @@
           "--surface": "#1e2023",
           "--surface-foreground": "var(--foreground)",
           "--surface-secondary": "#2b241f",
-          "--surface-secondary-foreground": "var(--foreground)",
-          "--surface-tertiary": "#302b27",
-          "--surface-tertiary-foreground": "var(--foreground)",
-          "--overlay": "#24262a",
-          "--overlay-foreground": "var(--foreground)",
-          "--backdrop": "rgba(0, 0, 0, .48)",
           "--muted": "#b5b0ab",
           "--default": "#2e3034",
           "--default-foreground": "#f7f5f2",
           "--accent": "#ff8a3d",
           "--accent-foreground": "#211005",
           "--field-background": "#24262a",
-          "--field-foreground": "#f7f5f2",
           "--field-placeholder": "#aaa6a2",
-          "--field-border": "#4b4743",
           "--success": "#72ad73",
           "--success-foreground": "#0e1b0f",
           "--warning": "#e8aa49",
-          "--warning-foreground": "#211604",
           "--danger": "#ef6a61",
           "--danger-foreground": "#260806",
-          "--segment": "#35302c",
-          "--segment-foreground": "#f7f5f2",
           "--border": "#403d3a",
-          "--separator": "#5b5652",
-          "--focus": "#ff8a3d",
           "--link": "#ff9d61",
-          "--surface-shadow": "0 0 0 0 transparent inset",
-          "--overlay-shadow": "0 0 1px rgba(255, 255, 255, .22) inset",
-          "--field-shadow": "0 0 0 0 transparent inset"
+          "--surface-shadow": "0 0 0 0 transparent inset"
         }
       },
       "bold-nordic": {
@@ -881,16 +843,8 @@
           "--pattern-background": "linear-gradient(135deg, #0758a6 50%, #ffd43b 50%)"
         },
         base: {
-          "--white": "#ffffff",
-          "--black": "#000000",
-          "--snow": "#ffffff",
-          "--eclipse": "#111111",
-          "--border-width": "1px",
-          "--field-border-width": "1px",
-          "--radius": "2px",
-          "--field-radius": "4px",
-          "--opacity-disabled": "0.5",
-          "--theme": "default"
+          "--radius-3xl": "6px",
+          "--radius-field": "4px"
         },
         light: {
           "--background": "#f7f6f1",
@@ -898,36 +852,21 @@
           "--surface": "#ffffff",
           "--surface-foreground": "var(--foreground)",
           "--surface-secondary": "#edf4ff",
-          "--surface-secondary-foreground": "var(--foreground)",
-          "--surface-tertiary": "#fff4bf",
-          "--surface-tertiary-foreground": "var(--foreground)",
-          "--overlay": "#ffffff",
-          "--overlay-foreground": "var(--foreground)",
-          "--backdrop": "rgba(7, 32, 65, .28)",
           "--muted": "#5d5d5d",
           "--default": "#e7e3da",
           "--default-foreground": "#111111",
           "--accent": "#0758a6",
           "--accent-foreground": "#ffffff",
           "--field-background": "#ffffff",
-          "--field-foreground": "#111111",
           "--field-placeholder": "#666666",
-          "--field-border": "#174d9b",
           "--success": "#2f7132",
           "--success-foreground": "#ffffff",
           "--warning": "#8f5700",
-          "--warning-foreground": "#ffffff",
           "--danger": "#b92323",
           "--danger-foreground": "#ffffff",
-          "--segment": "#ffd43b",
-          "--segment-foreground": "#111111",
           "--border": "#174d9b",
-          "--separator": "#174d9b",
-          "--focus": "#0758a6",
           "--link": "#0758a6",
-          "--surface-shadow": "0 0 0 0 transparent",
-          "--overlay-shadow": "0 14px 28px rgba(7, 32, 65, .16)",
-          "--field-shadow": "0 0 0 0 transparent"
+          "--surface-shadow": "0 0 0 0 transparent"
         },
         dark: {
           "--background": "#101a2a",
@@ -935,36 +874,21 @@
           "--surface": "#17253b",
           "--surface-foreground": "var(--foreground)",
           "--surface-secondary": "#203754",
-          "--surface-secondary-foreground": "var(--foreground)",
-          "--surface-tertiary": "#2b4568",
-          "--surface-tertiary-foreground": "var(--foreground)",
-          "--overlay": "#1c2e48",
-          "--overlay-foreground": "var(--foreground)",
-          "--backdrop": "rgba(0, 0, 0, .56)",
           "--muted": "#b8c5d8",
           "--default": "#263b59",
           "--default-foreground": "#ffffff",
           "--accent": "#6ca5ff",
           "--accent-foreground": "#071425",
           "--field-background": "#17253b",
-          "--field-foreground": "#ffffff",
           "--field-placeholder": "#aebcd0",
-          "--field-border": "#6f8db8",
           "--success": "#70b874",
           "--success-foreground": "#081709",
           "--warning": "#ffd43b",
-          "--warning-foreground": "#1c1600",
           "--danger": "#ff746e",
           "--danger-foreground": "#250706",
-          "--segment": "#ffd43b",
-          "--segment-foreground": "#111111",
           "--border": "#45658f",
-          "--separator": "#6f8db8",
-          "--focus": "#ffd43b",
           "--link": "#8bb8ff",
-          "--surface-shadow": "0 0 0 0 transparent inset",
-          "--overlay-shadow": "0 0 1px rgba(255, 255, 255, .22) inset",
-          "--field-shadow": "0 0 0 0 transparent inset"
+          "--surface-shadow": "0 0 0 0 transparent inset"
         }
       }
     };
@@ -1050,7 +974,7 @@
         "--dark-sample-foreground": theme.dark["--foreground"],
         "--dark-sample-border": theme.dark["--border"],
         "--dark-sample-accent": theme.dark["--accent"],
-        "--dark-sample-secondary": theme.dark["--segment"]
+        "--dark-sample-secondary": theme.dark["--surface-secondary"]
       });
       document.documentElement.dataset.theme = themeId;
       document.querySelector("[data-theme-name]").textContent = theme.name;

@@ -3,7 +3,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import { createTestQueryClient } from "@/shared/test/render-with-heroui";
+import { createTestQueryClient } from "@/shared/test/render-with-providers";
 import { QueryProvider, queryClient } from "./query-provider";
 
 afterEach(() => {

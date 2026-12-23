@@ -2,7 +2,6 @@ import "../global.css";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { HeroUINativeProvider } from "heroui-native/provider";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -14,10 +13,6 @@ import { AuthSessionProvider } from "@/features/auth/state/auth-session";
 import { ProfileUnavailableScreen } from "@/screens/session/profile-unavailable-screen";
 import { SessionCheckingScreen } from "@/screens/session/session-checking-screen";
 import { SetupNeededScreen } from "@/screens/session/setup-needed-screen";
-
-const heroUIConfig = {
-  devInfo: { stylingPrinciples: false },
-} as const;
 
 function ThemedRootLayout() {
   const { background } = useAppTheme();
@@ -87,13 +82,11 @@ export default function RootLayout() {
       */}
       <KeyboardProvider>
         <QueryProvider>
-          <HeroUINativeProvider config={heroUIConfig}>
-            <AppThemeBridge>
-              <AuthSessionProvider>
-                <ThemedRootLayout />
-              </AuthSessionProvider>
-            </AppThemeBridge>
-          </HeroUINativeProvider>
+          <AppThemeBridge>
+            <AuthSessionProvider>
+              <ThemedRootLayout />
+            </AuthSessionProvider>
+          </AppThemeBridge>
         </QueryProvider>
       </KeyboardProvider>
     </GestureHandlerRootView>

@@ -1,16 +1,13 @@
-import { InputGroup } from "heroui-native/input-group";
-import { Label } from "heroui-native/label";
-import { Spinner } from "heroui-native/spinner";
-import { TextField } from "heroui-native/text-field";
 import { useCallback } from "react";
 import type { TextInputInstance } from "react-native";
-import { Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { useUsernameStep } from "@/features/auth/state/use-username-step";
 import { AuthError, AuthLayout } from "@/features/auth/ui/auth-layout";
 import { onboardingLabels } from "@/features/auth/ui/onboarding-labels";
 import { useFocusOnArrival } from "@/shared/navigation/use-screen-arrival";
 import { Button } from "@/shared/ui/button";
+import { TextField } from "@/shared/ui/text-field";
 
 /**
  * The second onboarding screen, and the one that saves.
@@ -42,31 +39,28 @@ export function UsernameScreen() {
       title="아이디를 정해 주세요"
     >
       <View className="gap-2">
-        <TextField isInvalid={form.message !== undefined}>
-          <Label>{onboardingLabels.username}</Label>
-          <InputGroup>
-            <InputGroup.Input
-              accessibilityLabel={onboardingLabels.username}
-              autoCapitalize="none"
-              autoComplete="username"
-              autoCorrect={false}
-              onChangeText={form.changeUsername}
-              onSubmitEditing={form.canSubmit ? form.submit : undefined}
-              placeholder={onboardingLabels.username}
-              ref={inputRef}
-              returnKeyType="done"
-              spellCheck={false}
-              testID="onboarding-username"
-              value={form.username}
+        <TextField
+          accessibilityLabel={onboardingLabels.username}
+          autoCapitalize="none"
+          autoComplete="username"
+          autoCorrect={false}
+          isInvalid={form.message !== undefined}
+          label={onboardingLabels.username}
+          onChangeText={form.changeUsername}
+          onSubmitEditing={form.canSubmit ? form.submit : undefined}
+          placeholder={onboardingLabels.username}
+          ref={inputRef}
+          returnKeyType="done"
+          spellCheck={false}
+          testID="onboarding-username"
+          trailing={
+            <UsernameMark
+              isAvailable={form.isAvailable}
+              isChecking={form.isChecking}
             />
-            <InputGroup.Suffix>
-              <UsernameMark
-                isAvailable={form.isAvailable}
-                isChecking={form.isChecking}
-              />
-            </InputGroup.Suffix>
-          </InputGroup>
-        </TextField>
+          }
+          value={form.username}
+        />
 
         {form.message ? (
           <UsernameMessage
@@ -110,7 +104,7 @@ function UsernameMark({
         accessible
         testID="onboarding-username-checking"
       >
-        <Spinner size="sm" />
+        <ActivityIndicator colorClassName="accent-accent" size="small" />
       </View>
     );
   }

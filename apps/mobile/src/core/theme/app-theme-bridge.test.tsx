@@ -6,11 +6,11 @@ import { Text } from "react-native";
 
 import { AppThemeBridge, useAppTheme } from "./app-theme-bridge";
 
-jest.mock("heroui-native/hooks", () => ({
+jest.mock("@/shared/ui/use-theme-color", () => ({
   // Answers by token name rather than by position: the bridge asks for a
   // different set as the app grows, and a fixed array silently hands back the
   // wrong colours the moment that list changes.
-  useThemeColor: (tokens: string[]) =>
+  useThemeColors: (tokens: string[]) =>
     tokens.map(
       (token) =>
         ({

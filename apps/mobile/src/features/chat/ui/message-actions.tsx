@@ -1,5 +1,4 @@
-import { PressableFeedback } from "heroui-native/pressable-feedback";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { Icon, type IconName } from "@/shared/ui/icon";
 import { chatLabels } from "./chat-labels";
@@ -26,27 +25,19 @@ function ActionButton({
   onPress: () => void;
 }) {
   return (
-    // The library's own pressable: it answers a touch with a scale, and adds
-    // the highlight iOS expects and the ripple Android expects.
-    <PressableFeedback
+    <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
-      className={
-        isDisabled
-          ? "size-7 items-center justify-center rounded-full opacity-40"
-          : "size-7 items-center justify-center rounded-full"
-      }
+      className="size-7 items-center justify-center rounded-full active:scale-95 active:bg-default disabled:opacity-40"
+      disabled={isDisabled}
       hitSlop={{
         bottom: ACTION_VERTICAL_HIT_SLOP,
         top: ACTION_VERTICAL_HIT_SLOP,
       }}
-      isDisabled={isDisabled}
       onPress={onPress}
     >
-      <PressableFeedback.Highlight />
-      <PressableFeedback.Ripple />
       <Icon name={name} size="sm" tone="muted" />
-    </PressableFeedback>
+    </Pressable>
   );
 }
 

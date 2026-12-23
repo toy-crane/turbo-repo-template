@@ -1,30 +1,29 @@
-import { Card } from "heroui-native/card";
-import { Chip } from "heroui-native/chip";
 import { ScrollView, Text, View } from "react-native";
 
+import { Card, CardDescription, CardTitle } from "@/shared/ui/card";
+import { Chip } from "@/shared/ui/chip";
 import { Icon } from "@/shared/ui/icon";
 
 const savedItems = [
   {
     category: "Theme",
-    color: "accent",
     description:
-      "HeroUI의 background, foreground, surface를 canonical token으로 사용합니다.",
+      "background, foreground, surface 같은 역할 이름으로 색을 고릅니다.",
     title: "디자인 시스템 결정",
+    tone: "accent",
   },
   {
     category: "Navigation",
-    color: "success",
     description:
       "Stack 헤더와 formSheet는 Expo Router의 네이티브 셸이 계속 소유합니다.",
     title: "네이티브 셸 경계",
+    tone: "success",
   },
   {
-    category: "HeroUI",
-    color: "warning",
-    description:
-      "Card, Chip, TextField, Button, Spinner, Toast를 실제 화면에서 검증합니다.",
-    title: "컴포넌트 후보",
+    category: "UI",
+    description: "Card, Chip, TextField와 Button은 앱이 직접 소유합니다.",
+    title: "컴포넌트 소유 기준",
+    tone: "warning",
   },
 ] as const;
 
@@ -48,15 +47,11 @@ export function SavedScreen() {
           className="gap-3 p-5"
           key={item.title}
         >
-          <Card.Header>
-            <Chip color={item.color} size="sm" variant="soft">
-              {item.category}
-            </Chip>
-          </Card.Header>
-          <Card.Body className="gap-1.5">
-            <Card.Title>{item.title}</Card.Title>
-            <Card.Description>{item.description}</Card.Description>
-          </Card.Body>
+          <Chip tone={item.tone}>{item.category}</Chip>
+          <View className="gap-1.5">
+            <CardTitle>{item.title}</CardTitle>
+            <CardDescription>{item.description}</CardDescription>
+          </View>
         </Card>
       ))}
     </ScrollView>

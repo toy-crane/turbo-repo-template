@@ -32,8 +32,8 @@ import {
 } from "@/shared/test/fake-supabase";
 import {
   createTestQueryClient,
-  renderWithHeroUI,
-} from "@/shared/test/render-with-heroui";
+  renderWithProviders,
+} from "@/shared/test/render-with-providers";
 import { ProfileEditScreen, useProfileEditFlow } from "./profile-edit-screen";
 
 jest.mock("@/features/auth/state/auth-session", () => ({
@@ -267,7 +267,7 @@ async function renderEditor({
   onSaved?: () => void;
   queryClient?: QueryClient;
 } = {}) {
-  const view = await renderWithHeroUI(
+  const view = await renderWithProviders(
     <QueryClientProvider client={queryClient}>
       <ProfileEditHarness onSaved={onSaved} />
     </QueryClientProvider>

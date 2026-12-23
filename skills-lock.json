@@ -235,12 +235,6 @@
       "source": "expo/skills",
       "sourceType": "github"
     },
-    "heroui-native": {
-      "computedHash": "a9e7c0901e37e25cc45cff1836f83a8a12208b8107b04cf9aa8c69422ba413c2",
-      "skillPath": "skills/heroui-native/SKILL.md",
-      "source": "heroui-inc/heroui",
-      "sourceType": "github"
-    },
     "implement": {
       "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
       "computedHash": "7a73a2da9341b8c91970bf58842250316970bb1d353acf393a5a468259fb7060",

@@ -3,12 +3,8 @@ import { Uniwind } from "uniwind";
 /**
  * A value for every semantic role the app reads.
  *
- * `useThemeColor` answers with the string `"invalid"` for a role this table
- * misses, and that string travels on as if it were a colour: `react-native-svg`
- * warns about it, and an assertion like `expect(color).toBeTruthy()` still
- * passes because a non-empty string is truthy. A missing role therefore costs a
- * test its meaning rather than failing it, so a role the app reads has to be
- * here — and reading a new one in the app means adding it here too.
+ * `useThemeColor` throws for a role this table misses, so a role the app starts
+ * reading has to be added here too.
  *
  * These are stand-ins, not the product palette. The real values live in
  * `global.css`, which Jest never loads; what tests need is that every role
@@ -36,12 +32,11 @@ export const testThemeVariables = {
   "--color-surface": "#ffffff",
   "--color-surface-foreground": "#111114",
   "--color-warning": "#ca8a04",
-  "--theme": "default",
 };
 
 /**
  * Put the theme in front of every test, not only the ones that render through
- * `renderWithHeroUI`.
+ * `renderWithProviders`.
  *
  * `renderRouter` from `expo-router/testing-library` draws the real screens
  * without that helper, and those screens read the same roles. Leaving the

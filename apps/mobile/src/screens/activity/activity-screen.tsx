@@ -1,25 +1,26 @@
-import { Card } from "heroui-native/card";
-import { Chip } from "heroui-native/chip";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, Text, View } from "react-native";
+
+import { Card, CardDescription, CardTitle } from "@/shared/ui/card";
+import { Chip } from "@/shared/ui/chip";
 
 const activityPatterns = [
   {
     category: "Theme",
-    color: "accent",
     description: "Canonical color tokens were resolved for light and dark.",
     title: "Theme tokens synced",
+    tone: "accent",
   },
   {
     category: "Shell",
-    color: "success",
     description: "The native Stack toolbar remained the route owner.",
     title: "Native shell verified",
+    tone: "success",
   },
   {
     category: "UI",
-    color: "warning",
-    description: "HeroUI content components rendered inside the screen body.",
+    description: "App-owned components rendered inside the screen body.",
     title: "Component previewed",
+    tone: "warning",
   },
 ] as const;
 
@@ -50,20 +51,18 @@ export function ActivityScreen() {
           accessible
           className="gap-3 p-4"
           key={item.position}
-          variant="secondary"
+          tone="secondary"
         >
-          <Card.Header className="w-full flex-row items-center justify-between">
-            <Chip color={item.color} size="sm" variant="soft">
-              {item.category}
-            </Chip>
+          <View className="flex-row items-center justify-between">
+            <Chip tone={item.tone}>{item.category}</Chip>
             <Text className="text-muted text-xs">{item.time}</Text>
-          </Card.Header>
-          <Card.Body className="gap-1">
-            <Card.Title>
+          </View>
+          <View className="gap-1">
+            <CardTitle>
               {`${item.title} ${item.position.toString().padStart(2, "0")}`}
-            </Card.Title>
-            <Card.Description>{item.description}</Card.Description>
-          </Card.Body>
+            </CardTitle>
+            <CardDescription>{item.description}</CardDescription>
+          </View>
         </Card>
       ))}
     </ScrollView>

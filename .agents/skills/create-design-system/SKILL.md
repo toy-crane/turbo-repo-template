@@ -1,6 +1,6 @@
 ---
 name: create-design-system
-description: Turn a visual brief, with an optional reference image or URL, into an approved design system for Expo apps that use HeroUI Native and Uniwind. Use when the user wants to create, explore, compare, refine, export, or apply design tokens or a visual theme from a reference, brand, mood, or style. Generate a standalone HTML review artifact and change the canonical theme only after explicit approval. Do not use for web themes, app icons, one-off component styling, or a new component library.
+description: Turn a visual brief, with an optional reference image or URL, into an approved design system for Expo apps that own their semantic colour roles in one Uniwind `global.css`. Use when the user wants to create, explore, compare, refine, export, or apply design tokens or a visual theme from a reference, brand, mood, or style. Generate a standalone HTML review artifact and change the canonical theme only after explicit approval. Do not use for web themes, app icons, one-off component styling, or a new component library.
 ---
 
 # Create Design System
@@ -13,11 +13,9 @@ standalone HTML file, and require visual approval before changing the app.
 1. Invoke `project-knowledge`. Read `GLOSSARY.md`, the decision index, and
    only the decisions relevant to colors, typography, UI ownership, icons, and
    runtime verification.
-2. Inspect the installed Expo, HeroUI Native, Uniwind, and React Native
-   versions; `global.css`; theme bridges; Metro configuration; and raw colors
+2. Inspect the installed Expo, Uniwind, and React Native versions; `global.css`; theme bridges; Metro configuration; and raw colors
    that bypass semantic roles.
-3. Invoke `heroui-native` and `uniwind` for the installed theming APIs.
-   Fetch the current official HeroUI Native theming and color documentation.
+3. Invoke `uniwind` for the installed theming APIs.
    Do not assume a variable or API exists because it appeared in an older
    project.
 4. Find the exact semantic variable set and canonical theme source. Preserve
@@ -48,15 +46,14 @@ materially change the visual direction.
 
 ## Generate candidates
 
-- Use the complete current HeroUI Native semantic variable set. Define the same
-  keys for Light and Dark.
+- Use exactly the semantic roles `global.css` defines. Define the same keys for
+  Light and Dark.
 - Keep every semantic role stable. Never use a warning color as decoration or
   turn a neutral role into a second brand role.
 - Keep background and foreground partners together, including surface, accent,
-  status, field, overlay, and segment pairs.
+  status, and field pairs.
 - Generate the visual system as related choices: color temperature, chroma,
-  contrast, content radius, field radius, border widths, surface and overlay
-  shadows, spacing density, and semantic text emphasis.
+  contrast, content radius, field radius, surface shadows, spacing density, and semantic text emphasis.
 - Keep the system font and semantic text roles. Do not add a font selector or
   bundle a font to express the reference.
 - Keep candidate count, labels, and differences tied to the user's request.
@@ -98,8 +95,8 @@ layout, and browser console errors before sharing the live page or file.
 
 ## Apply an approved system
 
-1. Update the canonical HeroUI Native and Uniwind theme source with the approved
-   Light and Dark values.
+1. Update the canonical theme source, `global.css`, with the approved Light and
+   Dark values.
 2. Update only established one-way bridges for consumers that cannot read the
    CSS values directly.
 3. Leave components that already use semantic roles unchanged. Fix only raw

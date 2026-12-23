@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react-native";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { StyleSheet, Text } from "react-native";
 
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { ComposerSurface } from "./composer-surface";
 
 jest.mock("expo-glass-effect", () => {
@@ -41,7 +41,7 @@ function composer() {
 }
 
 async function renderSurface() {
-  const view = await renderWithHeroUI(composer());
+  const view = await renderWithProviders(composer());
 
   return { surface: screen.getByTestId("chat-composer-surface"), view };
 }

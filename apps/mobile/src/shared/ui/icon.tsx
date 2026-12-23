@@ -1,4 +1,3 @@
-import { type ThemeColor, useThemeColor } from "heroui-native/hooks";
 import ArrowDown from "lucide-react-native/icons/arrow-down";
 import ArrowUp from "lucide-react-native/icons/arrow-up";
 import Bookmark from "lucide-react-native/icons/bookmark";
@@ -6,8 +5,11 @@ import Copy from "lucide-react-native/icons/copy";
 import Pencil from "lucide-react-native/icons/pencil";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import Square from "lucide-react-native/icons/square";
+import User from "lucide-react-native/icons/user";
 import X from "lucide-react-native/icons/x";
 import { View } from "react-native";
+
+import { type ThemeColor, useThemeColor } from "./use-theme-color";
 
 const icons = {
   bookmark: Bookmark,
@@ -15,6 +17,7 @@ const icons = {
   copy: Copy,
   edit: Pencil,
   latest: ArrowDown,
+  person: User,
   regenerate: RefreshCw,
   send: ArrowUp,
   stop: Square,
@@ -35,6 +38,7 @@ const iconSizeClassNames = {
 const iconTones = {
   accent: "accent",
   accentForeground: "accent-foreground",
+  accentSoft: "accent-soft-foreground",
   default: "foreground",
   muted: "muted",
 } as const satisfies Record<string, ThemeColor>;

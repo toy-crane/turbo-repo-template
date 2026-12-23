@@ -2,7 +2,7 @@ import { beforeEach, expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { chatLabels } from "./chat-labels";
 import { LatestMessageButton } from "./latest-message-button";
 
@@ -30,7 +30,7 @@ beforeEach(() => {
 test("Liquid Glass를 쓸 수 있으면 그것으로 그린다", async () => {
   mockIsLiquidGlassAvailable.mockReturnValue(true);
 
-  await renderWithHeroUI(<LatestMessageButton onPress={jest.fn()} />);
+  await renderWithProviders(<LatestMessageButton onPress={jest.fn()} />);
 
   expect(screen.getByTestId("chat-latest-glass")).toBeOnTheScreen();
 });
@@ -38,7 +38,7 @@ test("Liquid Glass를 쓸 수 있으면 그것으로 그린다", async () => {
 test("Liquid Glass가 없으면 지금과 같은 surface 원을 그대로 둔다", async () => {
   mockIsLiquidGlassAvailable.mockReturnValue(false);
 
-  await renderWithHeroUI(<LatestMessageButton onPress={jest.fn()} />);
+  await renderWithProviders(<LatestMessageButton onPress={jest.fn()} />);
 
   expect(screen.queryByTestId("chat-latest-glass")).not.toBeOnTheScreen();
   // The fallback owns a plain fixed circle, while the glass branch keeps its
@@ -53,7 +53,7 @@ test("어느 쪽이든 이름과 동작은 같다", async () => {
   const user = userEvent.setup();
   mockIsLiquidGlassAvailable.mockReturnValue(true);
 
-  await renderWithHeroUI(<LatestMessageButton onPress={onPress} />);
+  await renderWithProviders(<LatestMessageButton onPress={onPress} />);
 
   await user.press(screen.getByLabelText(chatLabels.latest));
 

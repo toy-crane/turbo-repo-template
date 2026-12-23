@@ -11,7 +11,7 @@ interface ProviderButtonProps {
 }
 
 // Before any screen renders, and for every test file rather than only the ones
-// using `renderWithHeroUI`: a screen drawn by `renderRouter` reads the same
+// using `renderWithProviders`: a screen drawn by `renderRouter` reads the same
 // semantic colours and has no other place to get them.
 applyTestTheme();
 
