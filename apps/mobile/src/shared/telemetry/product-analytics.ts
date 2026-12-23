@@ -4,6 +4,19 @@ import { PostHog } from "posthog-react-native";
 
 import { telemetryEnvironment } from "./environment";
 
+/**
+ * Read synchronously, so the client knows who it last saw the moment it is
+ * created. With the async methods it answers with an empty id until the file is
+ * loaded, and the first sign-out check and screen would run before that.
+ */
+const storage = {
+  getItem: (key: string) => Storage.getItemSync(key),
+  removeItem: (key: string) => {
+    Storage.removeItemSync(key);
+  },
+  setItem: (key: string, value: string) => Storage.setItemSync(key, value),
+};
+
 let client: PostHog | undefined;
 
 /**
@@ -27,7 +40,7 @@ export function getProductAnalytics(): PostHog {
             environment: telemetryEnvironment,
           },
         },
-      customStorage: Storage,
+      customStorage: storage,
       host: env.EXPO_PUBLIC_POSTHOG_HOST,
     });
   }
