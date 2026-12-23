@@ -8,7 +8,13 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".cloudflare/output/**"]
+      "outputs": ["dist/**"]
+    },
+    // The Worker is named after the root package.
+    "@repo/api#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/package.json"],
+      "outputs": [".cloudflare/output/**"]
     },
     // The site takes the app's name from the mobile app's config.
     "@repo/web#build": {
