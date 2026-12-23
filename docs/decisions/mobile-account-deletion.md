@@ -39,6 +39,7 @@
   Play Console의 Data Safety 양식에 등록해야 한다. 등록한 주소는 바꾸지 않는다.
 - Sentry, PostHog, OneSignal에 남은 기록은 지우지 않는다. 출시하기 전에 정할 일이며
   [오류와 사용 기록](observability.md)과 [푸시 알림](push-notifications.md)에 적었다.
+  `/delete-account`에도 남는 기록을 적어 두었으므로, 정한 내용이 바뀌면 함께 고친다.
 - 메일로 받은 요청을 확인하고 실행하는 절차는 정하지 않았다. Supabase Dashboard에서
   인증 계정만 지우면 `avatars` 버킷에 올린 사진이 남으므로 그 방법은 쓰지 않는다.
 
