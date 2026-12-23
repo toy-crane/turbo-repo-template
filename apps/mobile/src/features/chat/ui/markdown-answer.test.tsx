@@ -77,4 +77,10 @@ test("코드는 monospace로, 나머지는 앱의 시맨틱 색으로 그린다"
   expect(markdownStyle.table.borderColor).toBe(
     testThemeVariables["--color-border"]
   );
+  // Left out, the rows stay white under white text in dark mode.
+  for (const row of ["rowEvenBackgroundColor", "rowOddBackgroundColor"]) {
+    expect(markdownStyle.table[row]).toBe(
+      testThemeVariables["--color-background"]
+    );
+  }
 });

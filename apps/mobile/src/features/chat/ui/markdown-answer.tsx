@@ -56,6 +56,7 @@ export function MarkdownAnswer({
   testID?: string;
 }) {
   const [
+    backgroundColor,
     foregroundColor,
     mutedColor,
     surfaceColor,
@@ -63,6 +64,7 @@ export function MarkdownAnswer({
     borderColor,
     linkColor,
   ] = useThemeColors([
+    "background",
     "foreground",
     "muted",
     "surface",
@@ -117,10 +119,13 @@ export function MarkdownAnswer({
         color: foregroundColor,
         headerBackgroundColor: surfaceColor,
         headerTextColor: surfaceForegroundColor,
+        rowEvenBackgroundColor: backgroundColor,
+        rowOddBackgroundColor: backgroundColor,
       },
       thematicBreak: { color: borderColor },
     }),
     [
+      backgroundColor,
       borderColor,
       foregroundColor,
       linkColor,
