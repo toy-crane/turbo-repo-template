@@ -41,6 +41,7 @@
 - 앱을 띄우거나 다시 빌드할 때 `@expo/agent-cli`의 `dev`, `start`, `smoke`, `run:*`를 쓰지 않는다. 아래 "앱 실행"의 `bun run dev`를 쓴다. `status`는 `bun run dev`가 만든 빌드를 알지 못하므로 다시 빌드할지 판단하는 근거로 쓰지 않는다.
 - `@expo/agent-cli agents:setup`을 실행하지 않는다. 이 파일의 명령을 바꾸고 사용자 홈에 플러그인을 설치한다.
 - 설치된 SDK에 맞는 Expo 문서는 `apps/mobile`에서 `bunx @expo/agent-cli@1.0.47 docs:search <query>`로 찾는다.
+- 스킬이 `expo-animation`을 불러오라고 하면 설치된 `animate-expo`를 쓴다. 애니메이션, 제스처와 키보드에 맞춰 움직이는 UI가 여기에 해당한다.
 - Expo Go로 먼저 확인하라는 안내는 따르지 않는다. 이 앱은 Development Build로만 실행한다([모바일 개발 런타임](docs/decisions/mobile-development-runtime.md)).
 - Tailwind를 쓰지 말고 인라인 스타일을 쓰라는 안내는 따르지 않는다. React Native UI는 Uniwind `className`으로 스타일을 지정한다([모바일 Uniwind 스타일 경계](docs/decisions/mobile-uniwind-styling.md)). `@expo/ui`를 쓸 자리는 [모바일 UI 렌더러 경계](docs/decisions/mobile-ui-renderer-boundaries.md)를 따른다.
 
