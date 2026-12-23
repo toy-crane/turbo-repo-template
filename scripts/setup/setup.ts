@@ -14,6 +14,7 @@ import {
   validateMobileAppId,
   validateProjectSlug,
 } from "./options";
+import { planPortMove } from "./supabase-ports";
 
 export interface SetupIo {
   log: (message: string) => void;
@@ -108,8 +109,9 @@ export async function runSetup({
 
   const values = await collectValues(options, io);
   const changes = planIdentityChanges(current, values);
+  const portMove = planPortMove(root, values.projectSlug);
 
-  if (changes.length === 0) {
+  if (changes.length === 0 && !portMove) {
     io.log("이미 입력한 값과 같습니다. 변경 없이 종료합니다.");
 
     return { changes: [], status: "unchanged" };
@@ -123,6 +125,10 @@ export async function runSetup({
     );
   }
 
+  if (portMove) {
+    io.log(`  ${portMove.summary}`);
+  }
+
   if (!options.yes) {
     const answer = await io.prompt("이대로 적용할까요? (y/N): ");
 
@@ -134,6 +140,7 @@ export async function runSetup({
   }
 
   applyIdentityChanges(root, changes);
+  portMove?.apply();
   io.log("프로젝트 식별자를 적용했습니다.");
   io.log(
     "Supabase local database 이름(postgres)과 env 파일은 변경하지 않았습니다."

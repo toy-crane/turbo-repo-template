@@ -19,7 +19,7 @@ bun run setup
 
 | 입력값 | 적용 위치 |
 | --- | --- |
-| 프로젝트 슬러그(영문 소문자 kebab-case, 첫 글자는 문자) | 루트 `package.json`의 `name`, Expo의 `slug`와 `scheme`, `supabase/config.toml`의 `project_id` |
+| 프로젝트 슬러그(영문 소문자 kebab-case, 첫 글자는 문자) | 루트 `package.json`의 `name`, Expo의 `slug`와 `scheme`, `supabase/config.toml`의 `project_id`와 로컬 Supabase 포트 |
 | 표시 이름 | Expo의 `name` |
 | 모바일 앱 식별자(완성된 reverse-DNS) | iOS의 `bundleIdentifier`, Android의 `package`, `supabase/config.toml`의 `[auth.external.apple]` `client_id` |
 
@@ -39,6 +39,28 @@ bun run setup --project-slug aurora-notes --display-name "Aurora Notes" --mobile
 로컬 Supabase 스택을 시작하거나 중지하거나 초기화하지 않으며 환경 변수 파일도 읽거나 쓰지 않습니다.
 로컬 PostgreSQL 데이터베이스의 실제 이름은 계속 `postgres`입니다.
 
+로컬 Supabase 포트는 슬러그에서 계산하므로 앱마다 다릅니다. 이 템플릿으로 만든 앱 여러 개를 한 컴퓨터에서 함께 켤 수 있습니다.
+드물게 다른 앱과 겹치면 `supabase/config.toml`의 포트를 직접 바꾸세요. 명령들은 모두 이 파일에서 포트를 읽습니다.
+**이 문서에 나오는 `54321`과 `54324`는 템플릿의 포트입니다.** 새 앱의 주소는 `bun run db:status`에서 확인하세요.
+
+## 첫날: 앱을 켜고 동작을 확인하기
+
+로그인부터 첫 AI 답변까지 확인하는 순서입니다. Docker, Xcode나 Android Studio, [Maestro](#여정-테스트)가 필요합니다.
+
+1. `bun run setup`으로 이름을 정하고 `bun run db:start`로 데이터베이스를 켭니다.
+2. `.env.example`을 복사해 `apps/mobile/.env.local`과 `apps/api/.env.local`을 만듭니다.
+   - Supabase 주소와 publishable key는 `bun run db:status`가 보여 줍니다.
+   - Sentry, PostHog, OneSignal 값은 [운영 도구 준비](#처음-실행할-때-운영-도구-준비)에서 만듭니다.
+   - Google 로그인을 아직 쓰지 않으면 `placeholder.apps.googleusercontent.com`을 두 client ID에 넣습니다. 이메일 로그인은 그대로 동작합니다.
+3. 정해진 AI 답변으로 가입, 첫 답변, 계정 삭제를 확인합니다. OpenAI 키가 필요 없습니다.
+
+   ```bash
+   bun run dev ios android --fixed-ai
+   bun run e2e ios android
+   ```
+
+4. `apps/api/.env.local`에 `OPENAI_API_KEY`를 넣고 `bun run dev ios android`로 다시 켜서 실제 답변을 확인합니다.
+
 ## 처음 실행할 때: 프로젝트 전용 인증 설정
 
 `bun run setup`은 앱 식별자만 바꿉니다. Google Cloud, Apple Developer와 원격 Supabase
@@ -50,7 +72,7 @@ bun run setup --project-slug aurora-notes --display-name "Aurora Notes" --mobile
 | 필요한 시점 | 먼저 추가할 것 |
 | --- | --- |
 | 앱과 서버 실행 | Sentry, PostHog, OneSignal 연결 값([운영 도구 준비](#처음-실행할-때-운영-도구-준비)) |
-| 로컬 이메일 로그인 개발 | `bun run setup`, 로컬 Supabase URL과 publishable key |
+| 로컬 이메일 로그인 개발 | `bun run setup`, 로컬 Supabase URL과 publishable key, Google client ID 자리를 채울 값([첫날](#첫날-앱을-켜고-동작을-확인하기)) |
 | 원격 Supabase 사용 | 새 Supabase 프로젝트, 프로젝트 URL과 publishable key |
 | Google 로그인 검증 | Google Cloud 프로젝트, Web·iOS·Android OAuth 클라이언트, Supabase Google Provider(로컬 또는 원격) |
 | Apple 로그인 검증 | Apple Developer App ID와 capability, Supabase Apple Provider(로컬 또는 원격) |
@@ -391,11 +413,7 @@ bun run auth:otp -- --email agent-20260809-01@example.test
 10번을 실행하려면 [AI 채팅 API](#ai-채팅-api)가 떠 있어야 합니다.
 
 Android에서는 헤더의 `설정 열기`를 누르면 Expo dev-client 메뉴가 열립니다.
-설정 화면은 앱의 딥 링크로 엽니다.
-
-```bash
-adb shell am start -a android.intent.action.VIEW -d "turbo-repo-mobile://settings" com.toycrane.turborepotemplate.mobile
-```
+설정 화면은 `bun run dev:goto android settings`로 엽니다.
 
 화면 요소는 접근성 이름으로 찾습니다.
 같은 이름을 React Native Testing Library 테스트도 사용합니다.
@@ -671,7 +689,7 @@ Worker 이름은 루트 `package.json`의 `name` 뒤에 `-api`를 붙인 값입�
    bun run --cwd apps/api deploy --secrets-file .env.production.local
    ```
 
-4. `/health`가 `{"status":"ok"}`로 답하는지 확인합니다. Sentry나 PostHog 값이 빠졌으면 실패로 답하고, 빠진 이름이 Worker 로그에 남습니다.
+4. `/health`가 `{"status":"ok"}`로 답하는지 확인합니다. 처음 배포한 직후 몇 초 동안은 주소가 준비되지 않아 404나 500이 나올 수 있으니 잠시 뒤 다시 확인하세요. Sentry나 PostHog 값이 빠졌으면 실패로 답하고, 빠진 이름이 Worker 로그에 남습니다.
 
 그다음부터는 `bun run --cwd apps/api deploy`만 실행합니다. `--dry-run`을 붙이면 배포하지 않고 빌드와 설정만 확인합니다.
 

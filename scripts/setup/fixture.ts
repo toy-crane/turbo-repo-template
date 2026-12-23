@@ -43,6 +43,7 @@ port = 54321
 
 [db]
 port = 54322
+shadow_port = 54320
 
 [auth.external.google]
 enabled = false

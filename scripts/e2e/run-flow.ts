@@ -77,12 +77,16 @@ export async function runFlow({
   platform,
 }: RunFlowInput): Promise<boolean> {
   const { device, slot } = await requireSession(context, platform);
+  const { database, mail } = context.supabasePorts;
 
   if (flow.needsFixedAi) {
     await requireFixedAi(slot, platform);
   }
 
-  const accounts = await restoreSeedAccounts(context.git.worktreePath);
+  const accounts = await restoreSeedAccounts(
+    database,
+    context.git.worktreePath
+  );
   const loginsPath = join(dirname(context.paths.statePath), "logins.json");
   const { account } = flow;
   const userId =
@@ -108,6 +112,7 @@ export async function runFlow({
           account.kind === "seed"
             ? seedEmail(account.name)
             : `e2e-${Date.now().toString(36)}@example.test`,
+        MAILPIT_URL: `http://127.0.0.1:${mail}`,
         REUSE_LOGIN: String(reuseLogin),
         SCHEME: context.project.scheme,
       },
@@ -117,7 +122,7 @@ export async function runFlow({
     mayReuseLogin &&
     userId !== undefined &&
     session !== undefined &&
-    (await isSessionOpen(session, userId));
+    (await isSessionOpen(database, session, userId));
 
   // Forgotten before the run, so an interrupted one never leaves a record that
   // describes a login the device no longer has.
@@ -132,13 +137,13 @@ export async function runFlow({
   // The app's data may be gone while its session is still open on the server.
   // That attempt only cost a few seconds, so start over from the login screen.
   if (reusable) {
-    await restoreSeedAccounts(context.git.worktreePath);
+    await restoreSeedAccounts(database, context.git.worktreePath);
   }
 
   const passed = run(false);
 
   if (passed && mayReuseLogin && userId) {
-    writeLogin(loginsPath, device, await readNewestSession(userId));
+    writeLogin(loginsPath, device, await readNewestSession(database, userId));
   }
 
   return passed;

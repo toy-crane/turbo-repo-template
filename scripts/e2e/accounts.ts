@@ -5,19 +5,21 @@ import { SQL } from "bun";
 
 export const SEED_EMAIL_DOMAIN = "seed.test";
 
-// The local stack's default database, and deliberately not configurable: this
-// writes to `auth.users`, which must never happen anywhere else.
-const LOCAL_DATABASE_URL =
-  "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+// Only the port may vary. This writes to `auth.users`, which must never happen
+// anywhere but on this project's local stack.
+function localDatabaseUrl(port: number): string {
+  return `postgresql://postgres:postgres@127.0.0.1:${port}/postgres`;
+}
 
 export function seedEmail(name: string): string {
   return `${name}@${SEED_EMAIL_DOMAIN}`;
 }
 
 async function withDatabase<Result>(
+  port: number,
   use: (sql: SQL) => Promise<Result>
 ): Promise<Result> {
-  const sql = new SQL(LOCAL_DATABASE_URL, { max: 1 });
+  const sql = new SQL(localDatabaseUrl(port), { max: 1 });
 
   try {
     return await use(sql);
@@ -32,9 +34,10 @@ async function withDatabase<Result>(
  * its account, such as finishing onboarding, be opened again.
  */
 export async function restoreSeedAccounts(
+  databasePort: number,
   worktreePath: string
 ): Promise<Map<string, string>> {
-  return await withDatabase(async (sql) => {
+  return await withDatabase(databasePort, async (sql) => {
     await sql.unsafe(
       readFileSync(
         join(worktreePath, "supabase", "seeds", "accounts.sql"),
@@ -55,9 +58,10 @@ export async function restoreSeedAccounts(
 
 /** The session this account opened last, right after a device signed in. */
 export async function readNewestSession(
+  databasePort: number,
   userId: string
 ): Promise<string | undefined> {
-  return await withDatabase(async (sql) => {
+  return await withDatabase(databasePort, async (sql) => {
     const rows: { id: string }[] = await sql`
       select id from auth.sessions
       where user_id = ${userId}
@@ -74,10 +78,11 @@ export async function readNewestSession(
  * that opened it has not moved on to another account.
  */
 export async function isSessionOpen(
+  databasePort: number,
   sessionId: string,
   userId: string
 ): Promise<boolean> {
-  return await withDatabase(async (sql) => {
+  return await withDatabase(databasePort, async (sql) => {
     const rows: unknown[] = await sql`
       select 1 from auth.sessions
       where id = ${sessionId} and user_id = ${userId}

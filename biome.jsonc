@@ -6,11 +6,11 @@
   ],
   "overrides": [
     {
-      // Maestro runs these files with its own globals; `EMAIL` is passed in by
-      // `bun run e2e`.
+      // Maestro runs these files with its own globals; `EMAIL` and
+      // `MAILPIT_URL` are passed in by `bun run e2e`.
       "includes": ["apps/mobile/e2e/**/*.js"],
       "javascript": {
-        "globals": ["EMAIL", "http", "json", "output"]
+        "globals": ["EMAIL", "MAILPIT_URL", "http", "json", "output"]
       }
     },
     {
