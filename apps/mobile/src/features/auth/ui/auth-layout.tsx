@@ -1,7 +1,13 @@
-import type { ReactNode } from "react";
-import { ScrollView, Text, View } from "react-native";
-import { KeyboardStickyView } from "react-native-keyboard-controller";
+import { type ReactNode, useCallback, useState } from "react";
+import { type LayoutChangeEvent, Text, View } from "react-native";
+import {
+  KeyboardAwareScrollView,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { withUniwind } from "uniwind";
+
+const FormScrollView = withUniwind(KeyboardAwareScrollView);
 
 /**
  * The shape all three sign-in screens share: what to do at the top, the main
@@ -37,17 +43,23 @@ export function AuthLayout({
   title: string;
 }) {
   const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
+  const measureFooter = useCallback((event: LayoutChangeEvent) => {
+    setFooterHeight(event.nativeEvent.layout.height);
+  }, []);
 
   return (
     <View className="flex-1 bg-background">
       {/*
         A scroll view rather than a fixed box: at large Dynamic Type or on a
         short device the title, subtitle and input can outgrow the space left
-        above the keyboard, and without this the overflow is simply unreachable.
+        above the keyboard. It scrolls the focused input clear of the footer,
+        which rides on top of the keyboard and would otherwise cover it.
         `keyboardDismissMode="on-drag"` is also the only way off a numeric
         keypad, which has no dismiss key of its own.
       */}
-      <ScrollView
+      <FormScrollView
+        bottomOffset={footerHeight}
         className="flex-1"
         contentContainerClassName={isRoot ? "gap-4 px-6" : "gap-4 px-6 pt-2"}
         contentContainerStyle={
@@ -61,7 +73,7 @@ export function AuthLayout({
           {subtitle}
         </View>
         {children}
-      </ScrollView>
+      </FormScrollView>
 
       {/*
         The footer keeps the home indicator's space as bottom padding, which is
@@ -77,7 +89,8 @@ export function AuthLayout({
         }}
       >
         <View
-          className="gap-2.5 px-6 pt-3"
+          className="gap-2.5 bg-background px-6 pt-3"
+          onLayout={measureFooter}
           style={{
             paddingBottom: Math.max(insets.bottom, BOTTOM_PADDING),
           }}
