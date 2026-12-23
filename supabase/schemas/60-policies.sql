@@ -60,3 +60,20 @@ alter table public.retired_usernames enable row level security;
 revoke all on table public.retired_usernames from anon, authenticated, service_role;
 
 grant all on table public.retired_usernames to service_role;
+
+-- Access control for public.minimum_app_versions.
+--
+-- Everyone reads it, signed in or not: an app too old to sign in still has to
+-- learn that it is too old. Nobody writes it through the Data API.
+alter table public.minimum_app_versions enable row level security;
+
+create policy minimum_app_versions_select_all on public.minimum_app_versions
+  for select
+  to anon, authenticated
+  using (true);
+
+revoke all on table public.minimum_app_versions from anon, authenticated, service_role;
+
+grant select on table public.minimum_app_versions to anon, authenticated;
+
+grant all on table public.minimum_app_versions to service_role;
