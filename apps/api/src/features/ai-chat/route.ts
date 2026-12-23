@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { setUser } from "@sentry/cloudflare";
 import type { SupabaseContext } from "@supabase/server";
 import { withSupabase } from "@supabase/server/adapters/hono";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -62,6 +63,13 @@ export function createAiChatRoutes(dependencies: AiChatDependencies = {}) {
     Variables: { supabaseContext: SupabaseContext; userId: string };
   }>(async (c, next) => {
     const { data, error } = await c.var.supabaseContext.supabase.auth.getUser();
+
+    // Not reaching Supabase Auth says nothing about the person. Answering 401
+    // would hide an outage behind what looks like a signed-out app, so it goes
+    // to `app.onError`, which records it.
+    if (isAuthRetryableFetchError(error)) {
+      throw error;
+    }
 
     if (error || !data.user) {
       return c.json({ error: "Unauthorized." }, 401);
