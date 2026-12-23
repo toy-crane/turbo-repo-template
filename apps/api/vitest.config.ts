@@ -20,5 +20,10 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ["worker-tests/**/*.test.ts"] },
+  test: {
+    include: ["worker-tests/**/*.test.ts"],
+    // The first request loads the whole Worker, SDKs included. That alone took
+    // longer than the default five seconds on a CI runner.
+    testTimeout: 30_000,
+  },
 });

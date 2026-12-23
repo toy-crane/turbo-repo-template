@@ -58,7 +58,7 @@ async function answer(request: Request): Promise<Response> {
   if (origin === "https://posthog.test") {
     posthogRequests.push(await readText(request));
 
-    return Response.json({ status: 1 });
+    return Response.json({ results: {} });
   }
 
   if (origin === "https://sentry.test") {
