@@ -4,8 +4,8 @@
 
 - 앱 셸은 Expo Router Native Stack, NativeTabs, `Stack.Toolbar`와 네이티브 표시 방식이 소유한다. 헤더, 탭, 툴바, 시트, 전환 제스처와 Liquid Glass가 여기에 포함된다.
 - Liquid Glass는 운영체제의 셸 표현이며 앱 테마나 콘텐츠 스타일로 구현하지 않는다.
-- Settings와 시스템 폼은 `@expo/ui`가 소유한다. 일반 제품 콘텐츠는 React Native UI와 HeroUI Native OSS가 소유한다.
-- 한 화면은 하나의 주 렌더러를 사용한다. `@expo/ui`의 `Host`는 해당 화면 루트에서 전체 본문을 소유한다.
+- Settings와 시스템 폼은 `@expo/ui`가 소유한다. 일반 제품 콘텐츠는 React Native UI가 소유하고, 그 안의 컴포넌트를 직접 만들지 빌릴지는 [모바일 컴포넌트 소유 기준](mobile-component-ownership.md)을 따른다.
+- 한 화면은 하나의 주 렌더러를 사용한다. 주 렌더러가 `@expo/ui`인 화면에서는 `Host`가 화면 루트에서 전체 본문을 소유한다.
 - 독립된 시트와 모달은 Native Stack 라우트로 표시한다. 짧은 작업은 `formSheet`, 화면 전체 흐름은 `pageSheet`를 사용한다. Settings는 네이티브 헤더와 닫기 툴바를 가진 `pageSheet`다.
 - 뒤로 가기 컨트롤에는 이름을 붙이지 않는다. 셰브론만 두고 이전 화면 제목을 함께 적지 않는다.
 - 최상위 화면 제목은 플랫폼의 네이티브 Stack 위계를 따른다. 적합한 iOS 첫 화면은 접히는 Large Title을 사용하고 Android는 기본 App Bar를 사용한다.
@@ -18,7 +18,9 @@
 - 아바타처럼 이미지 자체가 기능 컨트롤이면 커스텀 툴바 뷰를 허용한다.
 - Android에서는 해당 플랫폼의 네이티브 표현을 사용하며 Liquid Glass를 모방하지 않는다.
 - 브랜드 색상은 콘텐츠와 핵심 액션에 사용할 수 있지만 셸 전체를 착색하지 않는다.
-- React Native UI 안의 개별 컨트롤을 위해 별도 `Host`를 만들거나 Settings를 플랫폼별 트리로 나누지 않는다.
+- React Native UI 안에서는 메뉴, 시트, 피커, 스위치처럼 운영체제가 동작을 소유하는 컨트롤에만 `@expo/ui`의 `Host`를 쓴다. 글자, 아이콘, 버튼이나 배치를 위해 `Host`를 만들지 않는다.
+- Settings를 플랫폼별 트리로 나누지 않는다.
+- 목록의 행처럼 상태가 자주 바뀌는 곳에서는 `Host`를 조건에 따라 붙였다 떼지 않는다. 계속 붙여 두고 누르기만 막는다.
 - React Native UI 안의 HeroUI `BottomSheet`는 독립 화면이나 라우트 수준의 표시 방식을 대체하지 않는다.
 - 네이티브 기반 RN 컴포넌트는 React Native UI 소유권을 유지한다.
 
@@ -43,5 +45,6 @@
 
 ## 보존할 근거
 
+- 채팅의 사용자 메시지를 답변을 받는 동안에만 `MenuView` 없이 그리게 했더니, Android에서 답변이 끝날 때마다 말풍선이 한 프레임 사라졌다. `MenuView`를 계속 붙여 두고 감싸는 `View`의 `pointerEvents`로 막으면 사라지지 않는다. 2026-12-23 `@expo/ui 57.0.11`의 Android Development Build를 녹화해 확인했다.
 - 검증에 사용한 `@expo/ui 57.0.11`의 Android `Switch label`은 보이는 라벨과 스위치를 별도 접근성 노드로 내보내고 라벨 색상 API를 제공하지 않는다. 앱은 이 한계를 고치기 위한 패치나 플랫폼별 Settings 트리를 두지 않고 공통 기본 `Switch`를 유지한다. `@expo/ui`를 올릴 때 동작이 바뀌었는지 다시 확인한다.
 - 2026-08-16 Android Development Build의 설정 화면에서 다시 확인했다. `알림` 라벨은 `android.widget.TextView`로, `notifications-switch`는 이름 없는 `android.view.View`로 같은 행 아래 형제 노드로 나왔다. `햅틱 반응`과 `haptics-switch`도 같았다. `SwitchProps`는 `value`, `onValueChange`, `label`, `disabled`, `testID`, `modifiers`만 선언해 라벨 색상 API도 그대로 없다.
