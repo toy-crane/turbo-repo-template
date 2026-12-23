@@ -1,8 +1,19 @@
-import MaskedView from "@react-native-masked-view/masked-view";
+import NativeMaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 import { useThemeColor } from "heroui-native/hooks";
-import { useCallback, useEffect, useState } from "react";
-import { type LayoutChangeEvent, Text, View } from "react-native";
+import {
+  type ComponentType,
+  type ReactElement,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+import {
+  type LayoutChangeEvent,
+  Text,
+  View,
+  type ViewProps,
+} from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -16,6 +27,15 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { chatLabels } from "./chat-labels";
+
+/**
+ * The package still types its component with `NativeMethods`, which React Native
+ * 0.87 removed, so JSX rejects it. Only the type is wrong. Use the import
+ * directly once a release newer than 0.3.2 fixes its declarations.
+ */
+const MaskedView = NativeMaskedView as unknown as ComponentType<
+  ViewProps & { maskElement: ReactElement }
+>;
 
 const SWEEP_DURATION_MS = 1500;
 /**

@@ -80,7 +80,7 @@ const mockUseNavigation = jest.mocked(useNavigation);
 const mockUseSideChats = jest.mocked(useSideChats);
 
 const dropChatsWithoutSource = jest.fn();
-const startSideChat = jest.fn(() => "side-chat-1");
+const startSideChat = jest.fn((_source: unknown) => "side-chat-1");
 const openSideChat = jest.fn();
 
 /**

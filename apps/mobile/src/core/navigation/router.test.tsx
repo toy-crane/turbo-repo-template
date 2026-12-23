@@ -68,8 +68,7 @@ jest.mock("@/screens/saved/saved-screen", () => {
 });
 
 test("/에서 Home 탭의 첫 화면을 표시한다", async () => {
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   // Opening the app waits for the session and then the profile, so the first
   // frame is deliberately neither screen.
@@ -85,8 +84,7 @@ test("/에서 Home 탭의 첫 화면을 표시한다", async () => {
 // /settings route itself renders as a sheet over the tabs (공개 경로 테스트).
 
 test("공개 경로 이동이 각 네이티브 탭의 화면을 표시한다", async () => {
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   await act(() => {
     expoRouter.navigate("/activity");

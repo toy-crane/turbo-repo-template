@@ -184,7 +184,7 @@ export function ProfileEditScreen({
         */}
         <FieldGroup.Section>
           <FieldGroup.SectionHeader>
-            <RNHostView matchContents>
+            <RNHostView matchContents={{ vertical: true }}>
               <ProfileEditHero
                 avatarUrl={edit.avatarUrl}
                 displayName={edit.nickname}

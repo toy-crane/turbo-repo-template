@@ -1,6 +1,6 @@
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo } from "react";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { Platform } from "react-native";
 
 import { useAuthSession } from "@/features/auth/state/auth-session";
@@ -39,7 +39,7 @@ export function ChatScreen({
   const chat = useChatSession(session?.access_token);
   const { askedChats, dropChatsWithoutSource, startSideChat } = useSideChats();
   const headerHeight = useHeaderHeight();
-  const inputRef = useFocusOnArrival<TextInput>();
+  const inputRef = useFocusOnArrival<TextInputInstance>();
   const { messages } = chat;
 
   // An answer that was regenerated, or that an edit above it took away, is no

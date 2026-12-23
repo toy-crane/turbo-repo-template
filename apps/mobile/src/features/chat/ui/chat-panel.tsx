@@ -27,7 +27,9 @@ import {
   Pressable,
   Text,
   TextInput,
+  type TextInputInstance,
   View,
+  type ViewInstance,
 } from "react-native";
 import {
   KeyboardController,
@@ -285,7 +287,7 @@ export function ChatPanel({
    * Handed down by the screen, which decides when the input should take the
    * caret. The panel only says which control that is.
    */
-  inputRef?: Ref<TextInput>;
+  inputRef?: Ref<TextInputInstance>;
   /**
    * What selecting part of a finished answer offers. Left out inside a side
    * chat, which is what keeps a side chat from starting another one.
@@ -300,7 +302,7 @@ export function ChatPanel({
 }) {
   const insets = useSafeAreaInsets();
   const listRef = useRef<LegendListRef | null>(null);
-  const composerRef = useRef<View | null>(null);
+  const composerRef = useRef<ViewInstance | null>(null);
   const [anchorIndex, setAnchorIndex] = useState<number | undefined>();
   const [isFollowingLatest, setIsFollowingLatest] = useState(true);
   const [isPositioningQuestion, setIsPositioningQuestion] = useState(false);

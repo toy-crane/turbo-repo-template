@@ -1,6 +1,6 @@
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useEffect } from "react";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { Platform } from "react-native";
 
 import { useAuthSession } from "@/features/auth/state/auth-session";
@@ -13,7 +13,7 @@ function SideChatConversation({ sideChat }: { sideChat: SideChat }) {
   const { session } = useAuthSession();
   const chat = useSideChatSession(sideChat, session?.access_token);
   const headerHeight = useHeaderHeight();
-  const inputRef = useFocusOnArrival<TextInput>();
+  const inputRef = useFocusOnArrival<TextInputInstance>();
 
   return (
     <ChatPanel

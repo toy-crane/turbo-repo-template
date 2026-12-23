@@ -976,7 +976,7 @@ describe("ChatPanel", () => {
 
     let runPositioningFrame: FrameRequestCallback | undefined;
     jest
-      .spyOn(global, "requestAnimationFrame")
+      .spyOn(globalThis, "requestAnimationFrame")
       .mockImplementation((callback) => {
         runPositioningFrame = callback;
         return 1;
