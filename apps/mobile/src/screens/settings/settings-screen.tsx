@@ -10,7 +10,6 @@ import {
 } from "@expo/ui";
 import Constants from "expo-constants";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useState } from "react";
 import { Platform } from "react-native";
 
 import {
@@ -50,7 +49,6 @@ export function SettingsScreen({
 }) {
   const headerHeight = useHeaderHeight();
   const push = usePushSwitch();
-  const [hapticsEnabled, setHapticsEnabled] = useState(true);
   const { session } = useAuthSession();
   const { data: profile } = useProfile(session?.user.id);
   const {
@@ -119,12 +117,6 @@ export function SettingsScreen({
             onValueChange={push.setEnabled}
             testID="notifications-switch"
             value={push.isEnabled}
-          />
-          <Switch
-            label={profileLabels.haptics}
-            onValueChange={setHapticsEnabled}
-            testID="haptics-switch"
-            value={hapticsEnabled}
           />
         </FieldGroup.Section>
 

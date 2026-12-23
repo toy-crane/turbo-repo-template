@@ -68,7 +68,7 @@ jest.mock("@/screens/home/profile-avatar-button", () => {
   return {
     ProfileAvatarButton: ({ onPress }: { onPress: () => void }) =>
       React.createElement(Pressable, {
-        accessibilityLabel: "Open settings",
+        accessibilityLabel: "설정 열기",
         accessibilityRole: "button",
         onPress,
       }),
@@ -96,6 +96,6 @@ test("새 대화는 왼쪽에서 채팅을 열고 프로필은 오른쪽에 둔�
 
   expect(mockPush).toHaveBeenCalledWith("/chat");
   expect(
-    rightToolbar.getByRole("button", { name: "Open settings" })
+    rightToolbar.getByRole("button", { name: "설정 열기" })
   ).toBeOnTheScreen();
 });

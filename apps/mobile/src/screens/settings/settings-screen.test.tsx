@@ -372,7 +372,6 @@ test("Android 설정 스위치가 기본 label 행으로 각 항목을 한 번 �
     const view = await renderSettings();
 
     expect(view.getAllByText("알림")).toHaveLength(1);
-    expect(view.getAllByText("햅틱 반응")).toHaveLength(1);
     expect(view.getByTestId("settings-field-group")).toHaveStyle({
       paddingTop: HEADER_HEIGHT,
     });
@@ -383,11 +382,6 @@ test("Android 설정 스위치가 기본 label 행으로 각 항목을 한 번 �
     expect(
       view.getByTestId("notifications-switch").props.accessibilityState
     ).toEqual({ checked: false });
-    expect(view.getByTestId("haptics-switch").props.accessibilityState).toEqual(
-      {
-        checked: true,
-      }
-    );
   } finally {
     platform.restore();
   }
