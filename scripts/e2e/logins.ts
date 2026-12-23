@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-/** Which seed account each device was last signed in to, by user id. */
+/** The Supabase session each device was last signed in with. */
 type LoginRecords = Record<string, string>;
 
 function readRecords(path: string): LoginRecords {
@@ -20,13 +20,17 @@ export function readLogin(path: string, device: string): string | undefined {
 export function writeLogin(
   path: string,
   device: string,
-  userId: string | undefined
+  sessionId: string | undefined
 ): void {
   const { [device]: _previous, ...others } = readRecords(path);
 
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(
     path,
-    JSON.stringify(userId ? { ...others, [device]: userId } : others, null, 2)
+    JSON.stringify(
+      sessionId ? { ...others, [device]: sessionId } : others,
+      null,
+      2
+    )
   );
 }
