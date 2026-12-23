@@ -1,4 +1,4 @@
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,4 +11,16 @@ export default defineConfig({
   // It emits `terms.html`, which only hosts that rewrite extensionless paths
   // resolve, and a plain file server then returns 404 for both `/terms` and
   // `/terms/`.
+  env: {
+    schema: {
+      // Optional because each project sets it before its first store
+      // submission, not before its first build. Until then the page says so.
+      SUPPORT_EMAIL: envField.string({
+        access: "public",
+        context: "server",
+        includes: "@",
+        optional: true,
+      }),
+    },
+  },
 });
