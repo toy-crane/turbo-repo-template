@@ -11,6 +11,10 @@ import { logRequestFailure } from "./shared/request-log";
 
 export type AppDependencies = AiChatDependencies;
 
+/** What the mobile app's Hono RPC client reads. Types only, never the server. */
+export type AppType = ReturnType<typeof createApp>;
+
+const BAD_REQUEST_STATUS = 400;
 const UNAUTHORIZED_STATUS = 401;
 
 export function createApp(dependencies: AppDependencies = {}) {
@@ -23,6 +27,12 @@ export function createApp(dependencies: AppDependencies = {}) {
 
     if (cause instanceof AuthError && cause.status === UNAUTHORIZED_STATUS) {
       return c.json({ error: "Unauthorized." }, UNAUTHORIZED_STATUS);
+    }
+
+    // The JSON validator throws this for a body it cannot even parse, before
+    // any schema gets to answer.
+    if (error instanceof HTTPException && error.status === BAD_REQUEST_STATUS) {
+      return c.json({ error: "Invalid request body." }, BAD_REQUEST_STATUS);
     }
 
     // Everything else answers the same way on purpose. A missing environment

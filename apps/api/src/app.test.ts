@@ -297,7 +297,7 @@ describe("POST /ai/chat", () => {
             },
             responseBody: '{"error":"bad key"}',
             statusCode: 401,
-            url: "https://ai-gateway.example/v1/chat",
+            url: "https://api.openai.com/v1/responses",
           })
         ),
     });
@@ -323,6 +323,23 @@ describe("POST /ai/chat", () => {
 
     expect(written.join("\n")).not.toContain(secret);
     expect(written.join("\n")).toContain("Request failed on");
+  });
+
+  test("rejects a body that is not JSON before calling the model", async () => {
+    const model = createMockModel(["안녕하세요"]);
+    const app = createApp({ authMiddleware: bypassAuth, model });
+
+    const response = await app.request(CHAT_PATH, {
+      body: "{",
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Invalid request body.",
+    });
+    expect(model.doStreamCalls).toHaveLength(0);
   });
 
   test("rejects a body that is not an AI SDK message list", async () => {
