@@ -46,6 +46,10 @@ jobs:
     name: Database
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      # The CLI's default registry limits anonymous pulls, and runners share
+      # their addresses with everyone else's.
+      SUPABASE_INTERNAL_IMAGE_REGISTRY: ghcr.io
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
