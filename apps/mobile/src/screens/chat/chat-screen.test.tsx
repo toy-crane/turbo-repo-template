@@ -5,7 +5,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 
 import { useAuthSession } from "@/features/auth/state/auth-session";
 import { useChatSession } from "@/features/chat/state/use-chat-session";
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { ChatScreen } from "./chat-screen";
 
 jest.mock("@/features/auth/state/auth-session", () => ({
@@ -109,26 +109,26 @@ afterEach(() => {
 });
 
 test("화면이 도착하면 입력창을 잡을 ref를 패널에 넘긴다", async () => {
-  const { getByLabelText } = await renderWithHeroUI(<ChatScreen />);
+  const { getByLabelText } = await renderWithProviders(<ChatScreen />);
 
   expect(getByLabelText("input ref function")).toBeOnTheScreen();
 });
 
 test("현재 세션의 access token으로 채팅 세션을 만들어 패널에 넘긴다", async () => {
-  const { getByLabelText } = await renderWithHeroUI(<ChatScreen />);
+  const { getByLabelText } = await renderWithProviders(<ChatScreen />);
 
   expect(mockUseChatSession).toHaveBeenCalledWith("test-access-token");
   expect(getByLabelText("chat panel with chat-session")).toBeOnTheScreen();
 });
 
 test("투명한 iOS 헤더 높이를 패널의 위쪽 여백으로 넘긴다", async () => {
-  const { getByLabelText } = await renderWithHeroUI(<ChatScreen />);
+  const { getByLabelText } = await renderWithProviders(<ChatScreen />);
 
   expect(getByLabelText("top inset 116")).toBeOnTheScreen();
 });
 
 test("세션이 사라지면 채팅에 토큰을 넘기지 않는다", async () => {
-  const view = await renderWithHeroUI(<ChatScreen />);
+  const view = await renderWithProviders(<ChatScreen />);
 
   mockUseAuthSession.mockReturnValue({ session: null, status: "signedOut" });
   await view.rerender(<ChatScreen />);

@@ -1,6 +1,5 @@
 import NativeMaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
-import { useThemeColor } from "heroui-native/hooks";
 import {
   type ComponentType,
   type ReactElement,
@@ -26,6 +25,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useThemeColors } from "@/shared/ui/use-theme-color";
 import { chatLabels } from "./chat-labels";
 
 /**
@@ -62,7 +62,7 @@ const APPEARING = FadeIn.duration(200).reduceMotion(ReduceMotion.System);
  */
 export function WaitingAnswer() {
   const isReducedMotion = useReducedMotion();
-  const [mutedColor, foregroundColor] = useThemeColor(["muted", "foreground"]);
+  const [mutedColor, foregroundColor] = useThemeColors(["muted", "foreground"]);
   const [labelWidth, setLabelWidth] = useState(0);
   const offset = useSharedValue(-SWEEP_WIDTH);
 

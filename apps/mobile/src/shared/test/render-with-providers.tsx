@@ -1,6 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
 import { render } from "@testing-library/react-native";
-import { HeroUINativeProviderRaw } from "heroui-native/provider-raw";
 import type { ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -36,15 +35,13 @@ function withProviders(element: ReactElement, safeAreaBottomInset: number) {
     // it reads remote state.
     <QueryProvider>
       <SafeAreaProvider initialMetrics={safeAreaMetrics}>
-        <HeroUINativeProviderRaw config={{ animation: "disable-all" }}>
-          {element}
-        </HeroUINativeProviderRaw>
+        {element}
       </SafeAreaProvider>
     </QueryProvider>
   );
 }
 
-export async function renderWithHeroUI(
+export async function renderWithProviders(
   element: ReactElement,
   { safeAreaBottomInset = testSafeAreaMetrics.insets.bottom } = {}
 ) {

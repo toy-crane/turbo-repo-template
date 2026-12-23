@@ -2,7 +2,7 @@ import { expect, jest, test } from "@jest/globals";
 import { screen } from "@testing-library/react-native";
 import { openURL } from "expo-linking";
 
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { testThemeVariables } from "@/shared/test/theme";
 import { MarkdownAnswer } from "./markdown-answer";
 
@@ -13,7 +13,7 @@ jest.mock("expo-linking", () => ({
 const mockOpenURL = jest.mocked(openURL);
 
 async function renderAnswer(markdown = "답변") {
-  await renderWithHeroUI(
+  await renderWithProviders(
     <MarkdownAnswer markdown={markdown} testID="chat-message-assistant" />
   );
 
@@ -62,10 +62,7 @@ test("열지 못한 주소가 화면을 무너뜨리지 않는다", async () => 
 });
 
 // The renderer ships light-mode colours and has no colour scheme of its own, so
-// every colour it draws has to be handed to it. These read the resolved value
-// rather than merely a truthy one: a role the theme cannot resolve arrives as
-// the string "invalid", which is truthy and would pass an emptiness check while
-// the renderer draws nothing recognisable.
+// every colour it draws has to be handed to it.
 test("코드는 monospace로, 나머지는 앱의 시맨틱 색으로 그린다", async () => {
   const { markdownStyle } = (await renderAnswer()).props;
 

@@ -55,18 +55,7 @@ if (themeEntries.length < 1 || themeEntries.length > 3) {
   fail("PREVIEW_DATA must define one to three candidates");
 }
 
-const requiredBaseKeys = [
-  "--white",
-  "--black",
-  "--snow",
-  "--eclipse",
-  "--border-width",
-  "--field-border-width",
-  "--radius",
-  "--field-radius",
-  "--opacity-disabled",
-  "--theme",
-];
+const requiredBaseKeys = ["--radius-field", "--radius-3xl"];
 
 const requiredPreviewKeys = [
   "--secondary",
@@ -89,12 +78,12 @@ const requiredPreviewKeys = [
   "--pattern-background",
 ];
 
-function findHeroVariables(startPath) {
+function findThemeSource(startPath) {
   let directory = path.dirname(startPath);
   while (true) {
     const candidate = path.join(
       directory,
-      "apps/mobile/node_modules/heroui-native/src/styles/variables.css",
+      "apps/mobile/global.css",
     );
     if (fs.existsSync(candidate)) return candidate;
     const parent = path.dirname(directory);
@@ -109,7 +98,7 @@ function readVariantKeys(css, variant) {
   return [...match[1].matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map((item) => item[1]);
 }
 
-const variablesPath = findHeroVariables(absolutePreviewPath) || findHeroVariables(import.meta.filename);
+const variablesPath = findThemeSource(absolutePreviewPath) || findThemeSource(import.meta.filename);
 let requiredSemanticKeys = [];
 
 if (variablesPath) {
@@ -119,20 +108,7 @@ if (variablesPath) {
     ...readVariantKeys(variablesCss, "dark"),
   ])].sort();
 } else {
-  requiredSemanticKeys = [
-    "--background",
-    "--foreground",
-    "--surface",
-    "--surface-foreground",
-    "--accent",
-    "--accent-foreground",
-    "--success",
-    "--success-foreground",
-    "--warning",
-    "--warning-foreground",
-    "--danger",
-    "--danger-foreground",
-  ];
+  fail("apps/mobile/global.css was not found, so the semantic keys cannot be checked");
 }
 
 function sortedKeys(value) {
@@ -181,6 +157,9 @@ for (const [themeId, theme] of themeEntries) {
     if (!Object.hasOwn(theme.light || {}, key)) fail(`${themeId}: Light is missing ${key}`);
     if (!Object.hasOwn(theme.dark || {}, key)) fail(`${themeId}: Dark is missing ${key}`);
   }
+  for (const key of sortedKeys(theme.light)) {
+    if (!requiredSemanticKeys.includes(key)) fail(`${themeId}: ${key} is not a role in global.css`);
+  }
   if (referenceBase && !sameKeys(referenceBase, theme.base)) fail(`${themeId}: base keys differ from the first candidate`);
   if (referenceLight && !sameKeys(referenceLight, theme.light)) fail(`${themeId}: semantic keys differ from the first candidate`);
   if (referencePreview && !sameKeys(referencePreview, theme.preview)) fail(`${themeId}: preview keys differ from the first candidate`);
@@ -204,5 +183,5 @@ if (errors.length) {
   process.exit(1);
 }
 
-const source = variablesPath ? path.relative(process.cwd(), variablesPath) : "built-in fallback";
+const source = path.relative(process.cwd(), variablesPath);
 console.log(`Preview is valid: ${themeEntries.length} candidate(s), ${requiredSemanticKeys.length} semantic keys (${source})`);

@@ -20,8 +20,8 @@ import {
 } from "@/shared/test/fake-supabase";
 import {
   createTestQueryClient,
-  renderWithHeroUI,
-} from "@/shared/test/render-with-heroui";
+  renderWithProviders,
+} from "@/shared/test/render-with-providers";
 import { SettingsScreen } from "./settings-screen";
 
 /** The colours the root layout would hand this screen. */
@@ -185,7 +185,7 @@ function renderSettings({
   onOpenProfile?: () => void;
   queryClient?: QueryClient;
 } = {}) {
-  return renderWithHeroUI(
+  return renderWithProviders(
     <QueryClientProvider client={queryClient}>
       <SettingsScreen
         danger={DANGER}

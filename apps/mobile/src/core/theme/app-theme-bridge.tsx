@@ -1,6 +1,5 @@
 import { ThemeProvider } from "expo-router";
 import { setBackgroundColorAsync } from "expo-system-ui";
-import { useThemeColor } from "heroui-native/hooks";
 import {
   createContext,
   type PropsWithChildren,
@@ -10,6 +9,7 @@ import {
 } from "react";
 import { useUniwind } from "uniwind";
 
+import { useThemeColors } from "@/shared/ui/use-theme-color";
 import { getNavigationTheme } from "./navigation-theme";
 
 export interface AppThemeValue {
@@ -26,7 +26,7 @@ export interface AppThemeValue {
 const AppThemeContext = createContext<AppThemeValue | null>(null);
 
 export function AppThemeBridge({ children }: PropsWithChildren) {
-  const [background, danger, foreground, muted, surface] = useThemeColor([
+  const [background, danger, foreground, muted, surface] = useThemeColors([
     "background",
     "danger",
     "foreground",

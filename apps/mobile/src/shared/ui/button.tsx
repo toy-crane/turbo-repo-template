@@ -10,6 +10,7 @@ import {
 } from "react-native";
 
 import { cn } from "./cn";
+import { CORNER_STYLE } from "./corner-style";
 
 type ButtonSize = "lg" | "md" | "sm";
 
@@ -99,9 +100,6 @@ const SIZE_CLASS_NAME: Record<
     root: "min-h-10 rounded-3xl px-[30px] py-2.5",
   },
 };
-
-/** iOS's own corner shape. Tailwind has no utility for it. */
-const CORNER_STYLE = { borderCurve: "continuous" } as const;
 
 /**
  * The app's general React Native button.

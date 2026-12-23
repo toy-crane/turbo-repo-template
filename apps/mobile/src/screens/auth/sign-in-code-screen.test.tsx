@@ -5,7 +5,7 @@ import {
   type FakeSupabase,
   resetFakeSupabase,
 } from "@/shared/test/fake-supabase";
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { SignInCodeScreen } from "./sign-in-code-screen";
 
 // The screen asks the native stack when its own transition ends so it can put
@@ -48,7 +48,7 @@ async function press(label: string) {
 }
 
 function renderCode() {
-  return renderWithHeroUI(<SignInCodeScreen email={EMAIL} />);
+  return renderWithProviders(<SignInCodeScreen email={EMAIL} />);
 }
 
 beforeEach(() => {

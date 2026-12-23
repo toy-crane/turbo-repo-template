@@ -5,8 +5,8 @@ its rejected alternatives inside the HTML preview.
 
 ## Preserve one theme source
 
-- Treat the HeroUI Native variables in the project's `global.css` as the
-  canonical React Native UI theme source.
+- Treat the semantic variables in the project's `global.css` as the canonical
+  React Native UI theme source.
 - Preserve existing semantic names and meanings. Keep Light and Dark variable
   sets equal.
 - Keep a basic palette inside `global.css` only as an implementation detail.
@@ -22,7 +22,7 @@ its rejected alternatives inside the HTML preview.
   owners. Pass an accent or seed only through a supported API when the project
   already requires that connection.
 - Apply content radius, borders, shadows, and density only where the existing
-  React Native UI or HeroUI Native design system owns them.
+  React Native UI owns them.
 - Do not force a content radius, border, shadow, font, or pressed state onto
   platform-owned controls.
 

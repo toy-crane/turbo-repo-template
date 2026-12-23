@@ -13,7 +13,7 @@ import { AccessibilityInfo, StyleSheet } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import type { ChatSession } from "@/features/chat/state/use-chat-session";
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { ChatPanel, chatLabels } from "./chat-panel";
 
 const mockScrollToEnd = jest.fn<
@@ -306,7 +306,7 @@ describe("ChatPanel", () => {
   });
 
   test("대화가 비어 있으면 메시지 목록과 입력·전송만 보여준다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     expect(screen.getByTestId("chat-list")).toBeOnTheScreen();
     expect(screen.getByLabelText(chatLabels.input)).toBeOnTheScreen();
@@ -320,13 +320,15 @@ describe("ChatPanel", () => {
   // bottom. The screen decides when to focus instead; see
   // docs/decisions/mobile-keyboard-entry-focus.md.
   test("입력창은 mount 시점에 스스로 포커스를 잡지 않는다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     expect(screen.getByLabelText(chatLabels.input).props.autoFocus).toBeFalsy();
   });
 
   test("메시지는 투명한 헤더 아래에 12px 간격을 둔다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} topInset={116} />);
+    await renderWithProviders(
+      <ChatPanel chat={chatSession()} topInset={116} />
+    );
 
     const list = screen.getByTestId("chat-list");
 
@@ -337,7 +339,7 @@ describe("ChatPanel", () => {
   });
 
   test("키보드가 열리면 입력창 아래에 8px 간격을 둔다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     expect(screen.getByTestId("chat-composer").parent?.props.offset).toEqual({
       closed: 0,
@@ -346,7 +348,7 @@ describe("ChatPanel", () => {
   });
 
   test("하단 안전 영역이 없어도 키보드와 입력창 사이를 8px 띄운다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />, {
+    await renderWithProviders(<ChatPanel chat={chatSession()} />, {
       safeAreaBottomInset: 0,
     });
 
@@ -362,7 +364,7 @@ describe("ChatPanel", () => {
       textMessage("assistant-1", "assistant", "# 제목 **강조**"),
     ];
 
-    await renderWithHeroUI(<ChatPanel chat={chatSession({ messages })} />);
+    await renderWithProviders(<ChatPanel chat={chatSession({ messages })} />);
 
     expect(screen.getByTestId("chat-message-assistant").props.markdown).toBe(
       "# 제목 **강조**"
@@ -393,7 +395,7 @@ describe("ChatPanel", () => {
       role: "assistant",
     };
 
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ messages: [message] })} />
     );
 
@@ -414,7 +416,7 @@ describe("ChatPanel", () => {
       role: "assistant",
     };
 
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ messages: [message] })} />
     );
 
@@ -424,7 +426,7 @@ describe("ChatPanel", () => {
   });
 
   test("완료된 답변 아래에 복사와 다시 받기를 보여 준다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -440,7 +442,7 @@ describe("ChatPanel", () => {
   });
 
   test("받는 중인 답변에는 아이콘 줄을 붙이지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           isBusy: true,
@@ -458,7 +460,7 @@ describe("ChatPanel", () => {
   });
 
   test("앞선 답변은 새 답변을 받는 동안에도 아이콘 줄을 그대로 둔다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           isBusy: true,
@@ -484,7 +486,7 @@ describe("ChatPanel", () => {
       textMessage("user-1", "user", "질문"),
       textMessage("assistant-1", "assistant", "답변"),
     ];
-    const { rerender } = await renderWithHeroUI(
+    const { rerender } = await renderWithProviders(
       <ChatPanel chat={chatSession({ isBusy: true, messages })} />
     );
     const whileBusy = screen.getByTestId("chat-list").props.extraData;
@@ -501,7 +503,7 @@ describe("ChatPanel", () => {
       textMessage("user-1", "user", "질문"),
       textMessage("assistant-1", "assistant", "답변"),
     ];
-    const { rerender } = await renderWithHeroUI(
+    const { rerender } = await renderWithProviders(
       <ChatPanel chat={chatSession({ messages })} />
     );
     const beforeEdit = screen.getByTestId("chat-list").props.extraData;
@@ -517,7 +519,7 @@ describe("ChatPanel", () => {
 
   test("답변 복사는 그 답변의 본문 전체를 클립보드에 넣는다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "긴 답변 전체")],
@@ -533,7 +535,7 @@ describe("ChatPanel", () => {
   test("답변 다시 받기는 그 답변을 기준으로 되돌린다", async () => {
     const regenerateAnswer = jest.fn();
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -554,7 +556,7 @@ describe("ChatPanel", () => {
   });
 
   test("메시지를 길게 누르면 메뉴가 열리고 한 번 누르는 것은 아무 일도 하지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("user-1", "user", "질문")],
@@ -576,7 +578,7 @@ describe("ChatPanel", () => {
   });
 
   test("답변을 받는 동안에는 메시지 메뉴를 열지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           isBusy: true,
@@ -592,7 +594,7 @@ describe("ChatPanel", () => {
 
   test("메뉴의 복사는 그 메시지의 본문 전체를 클립보드에 넣는다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("user-1", "user", "가져갈 질문 전체")],
@@ -609,7 +611,7 @@ describe("ChatPanel", () => {
   test("메뉴의 수정은 그 메시지의 수정을 시작한다", async () => {
     const beginEdit = jest.fn();
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           beginEdit,
@@ -629,7 +631,7 @@ describe("ChatPanel", () => {
   // is the panel's to state: selecting it would take the long press its menu
   // needs.
   test("메시지 본문은 선택할 수 없다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("user-1", "user", "질문")],
@@ -643,7 +645,7 @@ describe("ChatPanel", () => {
   });
 
   test("사용자 메시지와 AI 답변은 같은 글자 크기와 행간을 쓴다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -666,7 +668,7 @@ describe("ChatPanel", () => {
   });
 
   test("사용자가 이전 메시지로 스크롤하면 최신 메시지 이동 버튼을 보여준다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -679,7 +681,7 @@ describe("ChatPanel", () => {
   });
 
   test("목록 위쪽의 음수 오프셋은 이전 메시지 이동으로 보지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -706,7 +708,7 @@ describe("ChatPanel", () => {
   });
 
   test("최신 메시지 버튼은 입력창 밖의 투명한 오버레이에 띄운다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -735,7 +737,7 @@ describe("ChatPanel", () => {
 
   test("최신 메시지 이동 버튼을 누르면 자동 추적을 다시 켠다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -750,7 +752,7 @@ describe("ChatPanel", () => {
   });
 
   test("사용자가 직접 목록 끝까지 내려오면 자동 추적을 다시 켠다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -768,7 +770,7 @@ describe("ChatPanel", () => {
   });
 
   test("최신 메시지가 보이지 않는다는 신호만으로 자동 추적을 끄지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -789,7 +791,7 @@ describe("ChatPanel", () => {
   });
 
   test("사용자가 시작한 관성 스크롤이 끝에 닿아도 자동 추적을 다시 켠다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -812,7 +814,7 @@ describe("ChatPanel", () => {
   });
 
   test("코드가 시작한 스크롤은 자동 추적 중단으로 보지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [textMessage("assistant-1", "assistant", "답변")],
@@ -841,7 +843,7 @@ describe("ChatPanel", () => {
       textMessage("user-stable-id", "user", "같은 내용"),
       textMessage("assistant-stable-id", "assistant", "같은 내용"),
     ];
-    await renderWithHeroUI(<ChatPanel chat={chatSession({ messages })} />);
+    await renderWithProviders(<ChatPanel chat={chatSession({ messages })} />);
     const list = screen.getByTestId("chat-list");
 
     expect(list.props.keyExtractor(messages[0])).toBe("user-stable-id");
@@ -850,7 +852,7 @@ describe("ChatPanel", () => {
   });
 
   test("스트리밍 추적은 애니메이션 없이 크기와 새 메시지 변화를 따른다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
     const list = screen.getByTestId("chat-list");
 
     expect(list.props.maintainScrollAtEnd).toEqual({
@@ -867,7 +869,7 @@ describe("ChatPanel", () => {
 
   test("첫 질문도 헤더 아래 12px 기준으로 끝 공간을 만든다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({ draft: "첫 질문", send: jest.fn() })}
         topInset={116}
@@ -895,7 +897,7 @@ describe("ChatPanel", () => {
       textMessage("user-1", "user", "이전 질문"),
       textMessage("assistant-1", "assistant", "이전 답변"),
     ];
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({ draft: "새 질문", messages, send: jest.fn() })}
         topInset={116}
@@ -920,7 +922,7 @@ describe("ChatPanel", () => {
       textMessage("assistant-1", "assistant", "이전 답변"),
     ];
     dismiss.mockClear();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({ draft: "새 질문", messages, send: jest.fn() })}
       />
@@ -973,7 +975,7 @@ describe("ChatPanel", () => {
     const dismiss = jest.mocked(KeyboardController.dismiss);
     const user = userEvent.setup();
     dismiss.mockClear();
-    await renderWithHeroUI(<EditableChat onSend={jest.fn()} />);
+    await renderWithProviders(<EditableChat onSend={jest.fn()} />);
     await scrollAwayFromLatest();
     await user.type(screen.getByLabelText(chatLabels.input), "질문");
 
@@ -987,7 +989,7 @@ describe("ChatPanel", () => {
     const send = jest.fn();
     const user = userEvent.setup();
 
-    await renderWithHeroUI(<EditableChat onSend={send} />);
+    await renderWithProviders(<EditableChat onSend={send} />);
 
     await user.type(screen.getByLabelText(chatLabels.input), "질문");
     expect(screen.getByLabelText(chatLabels.input)).toHaveDisplayValue("질문");
@@ -998,7 +1000,7 @@ describe("ChatPanel", () => {
 
   test("긴 입력을 보내면 입력창 높이를 한 줄로 줄인다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           draft: "여러 줄로 늘어난 긴 질문",
@@ -1030,7 +1032,7 @@ describe("ChatPanel", () => {
   test("답변을 받는 동안 전송 자리는 중지가 된다", async () => {
     const stop = jest.fn(() => Promise.resolve());
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ draft: "질문", isBusy: true, stop })} />
     );
 
@@ -1046,7 +1048,7 @@ describe("ChatPanel", () => {
   // never cleared, and the stop button inherits the send button's disabled
   // state: it draws normally and refuses every touch.
   test("중지는 전송의 비활성 상태를 물려받지 않는다", async () => {
-    const { rerender } = await renderWithHeroUI(
+    const { rerender } = await renderWithProviders(
       <ChatPanel chat={chatSession({ draft: "", isBusy: false })} />
     );
 
@@ -1060,7 +1062,7 @@ describe("ChatPanel", () => {
   });
 
   test("답변을 다 받으면 전송이 돌아온다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ draft: "질문", isBusy: false })} />
     );
 
@@ -1073,7 +1075,7 @@ describe("ChatPanel", () => {
     const retry = jest.fn();
     const user = userEvent.setup();
 
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ error: new Error("network"), retry })} />
     );
 
@@ -1086,7 +1088,7 @@ describe("ChatPanel", () => {
   });
 
   test("실패하지 않았으면 다시 시도를 두지 않는다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     expect(screen.queryByLabelText(chatLabels.retry)).not.toBeOnTheScreen();
   });
@@ -1094,7 +1096,7 @@ describe("ChatPanel", () => {
   test("수정 중에는 안내와 그만두기를 보여 주고 사라질 범위를 흐리게 그린다", async () => {
     const cancelEdit = jest.fn();
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           cancelEdit,
@@ -1123,13 +1125,13 @@ describe("ChatPanel", () => {
   });
 
   test("수정 중이 아니면 안내를 두지 않는다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     expect(screen.queryByTestId("chat-edit-notice")).not.toBeOnTheScreen();
   });
 
   test("수정 중에는 답변의 아이콘 줄을 누를 수 없다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           editingMessageId: "user-1",
@@ -1146,7 +1148,7 @@ describe("ChatPanel", () => {
   });
 
   test("입력창과 보내기를 하나의 떠 있는 컨트롤로 묶는다", async () => {
-    await renderWithHeroUI(<ChatPanel chat={chatSession()} />);
+    await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
     const surface = screen.getByTestId("chat-composer-surface");
     expect(within(surface).getByLabelText(chatLabels.input)).toBeOnTheScreen();
@@ -1166,7 +1168,7 @@ describe("ChatPanel", () => {
   });
 
   test("오류와 수정 안내는 컨트롤 안이 아니라 그 위에 둔다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           editingMessageId: "user-1",
@@ -1187,7 +1189,7 @@ describe("ChatPanel", () => {
 
   test("이번에 보낸 질문만 아래에서 올라온다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <SendingChat
         messages={[
           textMessage("user-1", "user", "이전 질문"),
@@ -1204,7 +1206,7 @@ describe("ChatPanel", () => {
   });
 
   test("과거 대화를 처음 보여 줄 때는 아무 메시지도 움직이지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -1222,7 +1224,7 @@ describe("ChatPanel", () => {
   // does even though the conversation got shorter first.
   test("수정해서 다시 보낸 질문도 아래에서 올라온다", async () => {
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <SendingChat
         editingMessageId="user-2"
         messages={[
@@ -1242,7 +1244,7 @@ describe("ChatPanel", () => {
   test("답변을 다시 받는 것은 질문을 움직이지 않는다", async () => {
     const regenerateAnswer = jest.fn();
     const user = userEvent.setup();
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -1261,7 +1263,7 @@ describe("ChatPanel", () => {
 
   test("답변이 늦으면 그 자리에 대기 표시를 두고 첫 글자가 오면 없앤다", async () => {
     jest.useFakeTimers();
-    const { rerender } = await renderWithHeroUI(
+    const { rerender } = await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           isBusy: true,
@@ -1297,7 +1299,7 @@ describe("ChatPanel", () => {
   // answer's place and take it away before anyone could read it.
   test("첫 글자가 300ms 안에 오면 대기 표시를 한 번도 두지 않는다", async () => {
     jest.useFakeTimers();
-    const { rerender } = await renderWithHeroUI(
+    const { rerender } = await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           isBusy: true,
@@ -1331,7 +1333,7 @@ describe("ChatPanel", () => {
   });
 
   test("답변을 받고 있지 않으면 대기 표시를 두지 않는다", async () => {
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel
         chat={chatSession({
           messages: [
@@ -1348,7 +1350,7 @@ describe("ChatPanel", () => {
   test("입력창의 return 키로 전송한다", async () => {
     const send = jest.fn();
 
-    await renderWithHeroUI(
+    await renderWithProviders(
       <ChatPanel chat={chatSession({ draft: "질문", send })} />
     );
 

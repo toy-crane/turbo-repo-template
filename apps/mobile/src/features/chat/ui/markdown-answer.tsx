@@ -1,5 +1,4 @@
 import { openURL } from "expo-linking";
-import { useThemeColor } from "heroui-native/hooks";
 import { useCallback, useMemo } from "react";
 import { Platform } from "react-native";
 import type {
@@ -7,6 +6,8 @@ import type {
   MarkdownStyle,
 } from "react-native-enriched-markdown";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
+
+import { useThemeColors } from "@/shared/ui/use-theme-color";
 
 /**
  * The one place the app names a monospaced font; see
@@ -61,7 +62,7 @@ export function MarkdownAnswer({
     surfaceForegroundColor,
     borderColor,
     linkColor,
-  ] = useThemeColor([
+  ] = useThemeColors([
     "foreground",
     "muted",
     "surface",

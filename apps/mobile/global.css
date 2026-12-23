@@ -1,16 +1,44 @@
 @import "tailwindcss";
 @import "uniwind";
-@import "heroui-native/styles";
 
-@source "./node_modules/heroui-native/lib";
-
+/*
+ * The app's colour roles, and the only place their values live. A component
+ * names a role, never a value. The rules are in
+ * docs/decisions/mobile-color-semantics.md.
+ *
+ * Light and dark define the same roles. A role is added here when a screen
+ * needs it, together with the foreground that goes on top of it.
+ */
 @layer theme {
   :root {
     @variant light {
       --background: #f4f4f6;
       --foreground: #111114;
+      --muted: oklch(0.5517 0.0138 285.94);
+      --border: oklch(0.9 0.004 286.32);
+      --link: var(--foreground);
+
       --surface: #ffffff;
       --surface-foreground: var(--foreground);
+      --surface-secondary: oklch(0.9524 0.0013 286.37);
+
+      --default: oklch(0.94 0.001 286.375);
+      --default-foreground: oklch(0.2103 0.0059 285.89);
+
+      --accent: oklch(0.6204 0.195 253.83);
+      --accent-foreground: oklch(0.9911 0 0);
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: oklch(0.2103 0.0059 285.89);
+      --warning: oklch(0.7819 0.1585 72.33);
+      --danger: oklch(0.6532 0.2328 25.74);
+      --danger-foreground: oklch(0.9911 0 0);
+
+      --field-background: #ffffff;
+      --field-placeholder: var(--muted);
+
+      --surface-shadow:
+        0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06),
+        0 0 1px 0 rgba(0, 0, 0, 0.06);
     }
   }
 
@@ -18,8 +46,112 @@
     @variant dark {
       --background: #0b0b0d;
       --foreground: #ffffff;
+      --muted: oklch(0.705 0.015 286.067);
+      --border: oklch(0.28 0.006 286.033);
+      --link: var(--foreground);
+
       --surface: #1a1a1e;
       --surface-foreground: var(--foreground);
+      --surface-secondary: oklch(0.257 0.0037 286.14);
+
+      --default: oklch(0.274 0.006 286.033);
+      --default-foreground: oklch(0.9911 0 0);
+
+      --accent: oklch(0.6204 0.195 253.83);
+      --accent-foreground: oklch(0.9911 0 0);
+      --success: oklch(0.7329 0.1935 150.81);
+      --success-foreground: oklch(0.2103 0.0059 285.89);
+      --warning: oklch(0.8203 0.1388 76.34);
+      --danger: oklch(0.594 0.1967 24.63);
+      --danger-foreground: oklch(0.9911 0 0);
+
+      --field-background: oklch(0.2103 0.0059 285.89);
+      --field-placeholder: var(--muted);
+
+      /* A shadow is invisible on a dark ground, so nothing is drawn. */
+      --surface-shadow: 0 0 0 0 transparent inset;
     }
   }
+}
+
+/*
+ * What the roles above are called as utilities, and the shades made from them.
+ * `static` keeps a role that no class names, because some are only read as a
+ * value; see src/shared/ui/use-theme-color.ts.
+ */
+@theme static {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-link: var(--link);
+
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-secondary: var(--surface-secondary);
+
+  --color-default: var(--default);
+  --color-default-foreground: var(--default-foreground);
+  --color-default-hover: color-mix(
+    in oklab,
+    var(--default) 96%,
+    var(--default-foreground) 4%
+  );
+  --color-default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: color-mix(
+    in oklab,
+    var(--accent) 90%,
+    var(--accent-foreground) 10%
+  );
+  --color-accent-soft: color-mix(in oklab, var(--accent) 15%, transparent);
+  --color-accent-soft-foreground: color-mix(
+    in oklab,
+    var(--accent) 80%,
+    var(--foreground) 20%
+  );
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: color-mix(in oklab, var(--success) 15%, transparent);
+  --color-success-soft-foreground: color-mix(
+    in oklab,
+    var(--success) 70%,
+    var(--foreground) 30%
+  );
+
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) 15%, transparent);
+  --color-warning-soft-foreground: color-mix(
+    in oklab,
+    var(--warning) 65%,
+    var(--foreground) 35%
+  );
+
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-hover: color-mix(
+    in oklab,
+    var(--danger) 90%,
+    var(--danger-foreground) 10%
+  );
+  --color-danger-soft: color-mix(in oklab, var(--danger) 15%, transparent);
+  --color-danger-soft-foreground: color-mix(
+    in oklab,
+    var(--danger) 80%,
+    var(--foreground) 20%
+  );
+  --color-danger-soft-hover: color-mix(
+    in oklab,
+    var(--danger) 20%,
+    transparent
+  );
+
+  --color-field: var(--field-background);
+  --color-field-placeholder: var(--field-placeholder);
+
+  --radius-field: 0.875rem;
+  --shadow-surface: var(--surface-shadow);
 }

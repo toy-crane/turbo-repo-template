@@ -1,13 +1,13 @@
 import { expect, jest, test } from "@jest/globals";
 import { screen, userEvent } from "@testing-library/react-native";
 
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { ProfileUnavailableScreen } from "./profile-unavailable-screen";
 
 test("다시 불러오는 동안 버튼에서 진행 상태를 알리고 중복 실행을 막는다", async () => {
   const onRetry = jest.fn();
 
-  await renderWithHeroUI(
+  await renderWithProviders(
     <ProfileUnavailableScreen isRetrying onRetry={onRetry} />
   );
 

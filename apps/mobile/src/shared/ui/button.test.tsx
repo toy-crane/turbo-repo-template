@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
 
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { Button } from "./button";
 
 /** A class that pins the height, unlike `min-h-*`, which lets it grow. */
@@ -16,7 +16,7 @@ const FIXED_HEIGHT_CLASS = /(^|\s)h-/;
 test("진행 중에도 원래 이름을 유지하고 다시 누를 수 없게 한다", async () => {
   const onPress = jest.fn();
 
-  await renderWithHeroUI(
+  await renderWithProviders(
     <Button isPending onPress={onPress}>
       저장하기
     </Button>
@@ -35,7 +35,7 @@ test("진행 중에도 원래 이름을 유지하고 다시 누를 수 없게 �
 });
 
 test("진행 중에는 앞쪽 내용을 스피너로 바꾼다", async () => {
-  await renderWithHeroUI(
+  await renderWithProviders(
     <Button isPending startContent={<View testID="action-icon" />}>
       업로드하기
     </Button>
@@ -46,7 +46,7 @@ test("진행 중에는 앞쪽 내용을 스피너로 바꾼다", async () => {
 });
 
 test("전폭 버튼에서도 진행 표시를 가운데 문구 바로 앞에 둔다", async () => {
-  await renderWithHeroUI(
+  await renderWithProviders(
     <Button isPending style={{ width: "100%" }}>
       저장하기
     </Button>
@@ -64,7 +64,7 @@ test("전폭 버튼에서도 진행 표시를 가운데 문구 바로 앞에 둔
 });
 
 test("기본 너비를 정하지 않고 사용처가 준 너비를 따른다", async () => {
-  const view = await renderWithHeroUI(<Button>내용만큼</Button>);
+  const view = await renderWithProviders(<Button>내용만큼</Button>);
 
   expect(
     StyleSheet.flatten(screen.getByRole("button").props.style)
@@ -78,7 +78,7 @@ test("기본 너비를 정하지 않고 사용처가 준 너비를 따른다", a
 });
 
 test("진행 중에는 작업을 시작하기 전의 실제 크기를 유지한다", async () => {
-  const view = await renderWithHeroUI(<Button>내용만큼</Button>);
+  const view = await renderWithProviders(<Button>내용만큼</Button>);
   const button = screen.getByRole("button");
 
   await act(() => {
@@ -98,7 +98,7 @@ test("진행 중에는 작업을 시작하기 전의 실제 크기를 유지한�
 });
 
 test("처음부터 진행 중이면 측정 전까지 내용에 맞춘 높이를 유지한다", async () => {
-  await renderWithHeroUI(<Button isPending>내용만큼</Button>);
+  await renderWithProviders(<Button isPending>내용만큼</Button>);
 
   const button = screen.getByRole("button");
 
@@ -113,7 +113,7 @@ test.each([
 ])(
   "$size 버튼은 글자 크기를 제한하지 않고 내용에 맞춰 늘어난다",
   async ({ className, size }) => {
-    await renderWithHeroUI(<Button size={size}>인증 코드 받기</Button>);
+    await renderWithProviders(<Button size={size}>인증 코드 받기</Button>);
 
     const label = screen.getByText("인증 코드 받기");
     const button = screen.getByRole("button");
@@ -127,7 +127,7 @@ test.each([
 );
 
 test("사용처가 준 클래스가 버튼의 기본 클래스를 이긴다", async () => {
-  await renderWithHeroUI(<Button className="px-4">내용만큼</Button>);
+  await renderWithProviders(<Button className="px-4">내용만큼</Button>);
 
   const { className } = screen.getByRole("button").props;
 

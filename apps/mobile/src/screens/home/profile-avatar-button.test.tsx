@@ -10,8 +10,8 @@ import {
 } from "@/shared/test/fake-supabase";
 import {
   createTestQueryClient,
-  renderWithHeroUI,
-} from "@/shared/test/render-with-heroui";
+  renderWithProviders,
+} from "@/shared/test/render-with-providers";
 import { ProfileAvatarButton } from "./profile-avatar-button";
 
 jest.mock("@/features/auth/state/auth-session", () => ({
@@ -35,7 +35,7 @@ function signedIn() {
 }
 
 function renderButton(onPress: () => void) {
-  return renderWithHeroUI(
+  return renderWithProviders(
     <QueryClientProvider client={createTestQueryClient()}>
       <ProfileAvatarButton onPress={onPress} />
     </QueryClientProvider>

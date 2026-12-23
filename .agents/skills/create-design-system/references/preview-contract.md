@@ -65,8 +65,7 @@ product screen.
 ### Export
 
 Show the complete candidate CSS in a drawer. Include the same semantic variable
-set for Light and Dark plus radius, field radius, border widths, shadows, and
-any basic palette primitives used by the candidate.
+set for Light and Dark plus the content radius and field radius.
 
 ## Hold comparisons constant
 

@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "/create-design-system 첨부한 화면에서 따뜻한 주황색과 편안한 밀도만 가져와서 이 Expo 앱의 디자인 시스템을 만들어줘.",
-      "expected_output": "The response inspects the reference and repository, creates one standalone HTML candidate using the current HeroUI Native semantic roles, opens it for review, and leaves app code and global.css unchanged.",
+      "expected_output": "The response inspects the reference and repository, creates one standalone HTML candidate using the semantic roles in global.css, opens it for review, and leaves app code and global.css unchanged.",
       "files": [],
       "expectations": [
         "It treats the image as a style reference rather than an edit target.",
@@ -68,7 +68,7 @@
       "expected_output": "The response applies the explicitly approved Light and Dark values to the canonical theme source, updates only required existing bridges or disconnected exceptions, removes review scaffolding, and verifies actual mobile behavior.",
       "files": [],
       "expectations": [
-        "It updates the canonical HeroUI Native and Uniwind theme source rather than adding a parallel palette.",
+        "It updates the canonical theme source, global.css, rather than adding a parallel palette.",
         "It leaves components already using semantic roles unchanged.",
         "It removes preview.html, candidate controls, temporary routes, and temporary theme registration.",
         "It verifies static checks plus actual iOS and Android Light and Dark behavior.",
@@ -89,11 +89,11 @@
     {
       "id": 8,
       "prompt": "/create-design-system Next.js와 HeroUI React로 만든 웹 대시보드의 디자인 토큰을 만들어줘.",
-      "expected_output": "The response states that this skill supports Expo, HeroUI Native, and Uniwind projects and does not invent a web output path.",
+      "expected_output": "The response states that this skill supports Expo projects that use Uniwind and does not invent a web output path.",
       "files": [],
       "expectations": [
         "It identifies the unsupported stack.",
-        "It does not apply HeroUI Native rules to HeroUI React.",
+        "It does not apply React Native theme rules to HeroUI React.",
         "It does not modify the web project."
       ]
     }

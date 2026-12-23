@@ -12,7 +12,7 @@ import {
   type FakeSupabase,
   resetFakeSupabase,
 } from "@/shared/test/fake-supabase";
-import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
+import { renderWithProviders } from "@/shared/test/render-with-providers";
 import { SignInMethodScreen } from "./sign-in-method-screen";
 
 jest.mock("@/shared/supabase/client", () => ({
@@ -86,7 +86,9 @@ async function press(label: string) {
 }
 
 function renderMethods() {
-  return renderWithHeroUI(<SignInMethodScreen onChooseEmail={chooseEmail} />);
+  return renderWithProviders(
+    <SignInMethodScreen onChooseEmail={chooseEmail} />
+  );
 }
 
 beforeEach(() => {
