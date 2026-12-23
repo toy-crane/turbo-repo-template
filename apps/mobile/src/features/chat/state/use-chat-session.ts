@@ -1,6 +1,6 @@
 import { useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { createChatTransport } from "@/features/chat/api/chat-transport";
 
@@ -66,6 +66,15 @@ export function useChatSession(accessToken: string | undefined): ChatSession {
     throttle: STREAM_UPDATE_INTERVAL_MS,
     transport,
   });
+  // The conversation is gone once the screen closes, so an answer nobody will
+  // read stops with it instead of running up the bill.
+  useEffect(
+    () => () => {
+      stop();
+    },
+    [stop]
+  );
+
   const isBusy = status === "submitted" || status === "streaming";
   const sending = useRef(false);
 

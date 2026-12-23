@@ -34,7 +34,10 @@ function answerStream(...deltas: string[]): ReadableStream<UIMessageChunk> {
 function fakeTransport(respond: () => Promise<ReadableStream<UIMessageChunk>>) {
   const transport = {
     reconnectToStream: () => Promise.resolve(null),
-    sendMessages: jest.fn((_options: { messages: UIMessage[] }) => respond()),
+    sendMessages: jest.fn(
+      (_options: { abortSignal?: AbortSignal; messages: UIMessage[] }) =>
+        respond()
+    ),
   };
 
   mockCreateChatTransport.mockReturnValue(
@@ -114,6 +117,27 @@ describe("useChatSession", () => {
       ]);
     });
     expect(transport.sendMessages).toHaveBeenCalledTimes(1);
+  });
+
+  test("답변을 받다가 화면을 닫으면 요청을 멈춘다", async () => {
+    const answer = openAnswerStream();
+    const transport = fakeTransport(() => Promise.resolve(answer.stream));
+    const { result, unmount } = await renderHook(() =>
+      useChatSession(ACCESS_TOKEN)
+    );
+
+    await ask(result, "질문");
+    await act(() => {
+      answer.write("답");
+    });
+
+    const { abortSignal } = transport.sendMessages.mock.calls[0][0];
+
+    expect(abortSignal?.aborted).toBe(false);
+
+    await unmount();
+
+    expect(abortSignal?.aborted).toBe(true);
   });
 
   test("공백뿐인 입력은 보내지 않는다", async () => {
