@@ -7,7 +7,6 @@ import {
 
 import {
   type ChosenPhoto,
-  createAvatarName,
   removeOtherAvatars,
   resolveAvatarUrl,
   uploadAvatar,
@@ -107,12 +106,7 @@ export function useSaveProfileEdit(userId: string | undefined) {
         avatarPath =
           draft.photo === null
             ? null
-            : await uploadAvatar(
-                client,
-                owner,
-                draft.photo,
-                createAvatarName()
-              );
+            : await uploadAvatar(client, owner, draft.photo);
       }
 
       const profile = await saveProfileEdit(client, owner, {

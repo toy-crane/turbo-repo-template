@@ -23,7 +23,6 @@ import {
 import { usePhotoSource } from "@/features/auth/state/use-photo-source";
 import { useProfileEdit } from "@/features/auth/state/use-profile-edit";
 import {
-  CAMERA_DENIED_MESSAGE,
   profileLabels,
   USERNAME_CONFIRM_BODY,
   USERNAME_CONFIRM_TITLE,
@@ -54,18 +53,18 @@ export function useProfileEditFlow(onSaved: () => void) {
   const photoSource = usePhotoSource();
 
   const takePhoto = useCallback(async () => {
-    const choice = await photoSource.takePhoto();
+    const photo = await photoSource.takePhoto();
 
-    if (choice) {
-      edit.setPhoto(choice.photo, choice.uri);
+    if (photo) {
+      edit.setPhoto(photo);
     }
   }, [edit.setPhoto, photoSource.takePhoto]);
 
   const pickFromLibrary = useCallback(async () => {
-    const choice = await photoSource.pickFromLibrary();
+    const photo = await photoSource.pickFromLibrary();
 
-    if (choice) {
-      edit.setPhoto(choice.photo, choice.uri);
+    if (photo) {
+      edit.setPhoto(photo);
     }
   }, [edit.setPhoto, photoSource.pickFromLibrary]);
 
@@ -93,12 +92,10 @@ export function useProfileEditFlow(onSaved: () => void) {
   }, [edit.save]);
 
   return {
-    cameraDeniedMessage: photoSource.isCameraDenied
-      ? CAMERA_DENIED_MESSAGE
-      : undefined,
     edit,
     menu,
     menuActions,
+    photoNotice: photoSource.notice,
     save,
   };
 }
@@ -121,7 +118,7 @@ export function ProfileEditScreen({
   danger: string;
   flow: ProfileEditFlow;
 }) {
-  const { cameraDeniedMessage, edit, menu, menuActions } = flow;
+  const { edit, menu, menuActions, photoNotice } = flow;
   // Android draws the form under its own app bar, so the screen has to leave
   // room for it. iOS insets a form for the navigation bar already.
   const headerHeight = useHeaderHeight();
@@ -271,10 +268,8 @@ export function ProfileEditScreen({
 
               <Text testID="profile-username-policy">{edit.policyNote}</Text>
 
-              {cameraDeniedMessage ? (
-                <Text testID="profile-camera-denied">
-                  {cameraDeniedMessage}
-                </Text>
+              {photoNotice ? (
+                <Text testID="profile-photo-notice">{photoNotice}</Text>
               ) : null}
 
               {edit.saveFailure ? (

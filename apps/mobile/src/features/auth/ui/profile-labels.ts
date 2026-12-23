@@ -77,6 +77,10 @@ export const CHECKING_USERNAME_MESSAGE =
 export const CAMERA_DENIED_MESSAGE =
   "카메라 접근을 허용하면 바로 프로필 사진을 찍을 수 있어요. 설정에서 권한을 바꿀 수 있어요.";
 
+/** The photo could not be opened, such as one that is still in the cloud. */
+export const PHOTO_FAILED_MESSAGE =
+  "다른 사진으로 다시 시도해 주세요. 사진을 불러오지 못했어요.";
+
 /** Says what survived the failure, so pressing 저장 again is the obvious move. */
 export const SAVE_FAILED_MESSAGE =
   "프로필을 저장하지 못했어요. 입력한 내용은 그대로 두었어요. 다시 저장해 주세요.";
