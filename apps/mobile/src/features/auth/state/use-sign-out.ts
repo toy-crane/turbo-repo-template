@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
 import { signOut } from "@/features/auth/api/sign-out";
@@ -12,14 +11,12 @@ export interface SignOutState {
 }
 
 /**
- * Signing out, as a screen needs it: whether it is running, what to say when it
- * failed, and the promise that the previous user's cached data is gone either
- * way.
+ * Signing out, as a screen needs it: whether it is running and what to say when
+ * it failed.
  */
 export function useSignOut(): SignOutState {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [failure, setFailure] = useState<string | undefined>();
-  const queryClient = useQueryClient();
   const running = useRef<"idle" | "running">("idle");
 
   const requestSignOut = useCallback(async () => {
@@ -42,13 +39,10 @@ export function useSignOut(): SignOutState {
         `로그아웃을 끝내지 못했습니다. 다시 시도해 주세요. (${error instanceof Error ? error.message : String(error)})`
       );
     } finally {
-      // The cache is emptied whatever else failed, or the next person to sign
-      // in on this device reads the previous user's data out of it.
-      queryClient.clear();
       running.current = "idle";
       setIsSigningOut(false);
     }
-  }, [queryClient]);
+  }, []);
 
   return { failure, isSigningOut, requestSignOut };
 }

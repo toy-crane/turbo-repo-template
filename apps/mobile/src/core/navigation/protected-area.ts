@@ -1,6 +1,10 @@
 import { isProfileComplete } from "@/features/auth/api/profile";
 import { useProfile } from "@/features/auth/query/profile";
-import { useAuthSession } from "@/features/auth/state/auth-session";
+import {
+  type AuthStatus,
+  useAuthSession,
+  useSessionRetry,
+} from "@/features/auth/state/auth-session";
 
 /**
  * Which half of the app exists right now.
@@ -26,51 +30,55 @@ export type ProtectedArea =
 
 export interface ProtectedAreaState {
   area: ProtectedArea;
-  /** True while the recovery button reads a failed profile again. */
-  isRetryingProfile: boolean;
+  /** True while the recovery button tries again. */
+  isRetrying: boolean;
   /** Only set for `misconfigured`, which no screen can recover from. */
   problem?: string;
-  /** Reads the profile again after `profileUnavailable`. */
-  retryProfile: () => void;
+  /** Tries again after `profileUnavailable`. */
+  retry: () => void;
 }
 
-export function useProtectedArea(): ProtectedAreaState {
-  const { problem, session, status } = useAuthSession();
-  const profile = useProfile(session?.user.id);
-
-  const retryProfile = () => {
-    profile.refetch();
-  };
-  const isRetryingProfile = profile.isFetching;
-
-  if (status === "misconfigured") {
-    return { area: "misconfigured", isRetryingProfile, problem, retryProfile };
+function chooseArea(
+  status: AuthStatus,
+  profile: ReturnType<typeof useProfile>
+): ProtectedArea {
+  if (status === "unreachable") {
+    return "profileUnavailable";
   }
 
-  if (status === "checking") {
-    return { area: "checking", isRetryingProfile, retryProfile };
-  }
-
-  if (status === "signedOut") {
-    return { area: "signedOut", isRetryingProfile, retryProfile };
+  if (status !== "signedIn") {
+    return status;
   }
 
   // Held values survive a refetch, so a background re-read after the provider
   // stores its name does not throw the person back to a blank screen.
   if (profile.data) {
-    return {
-      area: isProfileComplete(profile.data) ? "app" : "onboarding",
-      isRetryingProfile,
-      retryProfile,
-    };
+    return isProfileComplete(profile.data) ? "app" : "onboarding";
   }
 
   // A profile that cannot be read is not a signed-out person. Signing them out
   // here would cost them a working session over a dropped request, and would
   // hide the one thing they can act on: trying again.
-  if (profile.isError) {
-    return { area: "profileUnavailable", isRetryingProfile, retryProfile };
-  }
+  return profile.isError ? "profileUnavailable" : "checking";
+}
 
-  return { area: "checking", isRetryingProfile, retryProfile };
+export function useProtectedArea(): ProtectedAreaState {
+  const { problem, session, status } = useAuthSession();
+  const profile = useProfile(session?.user.id);
+  const sessionRetry = useSessionRetry();
+
+  const retry = () => {
+    if (status === "unreachable") {
+      sessionRetry.retry();
+    } else {
+      profile.refetch();
+    }
+  };
+
+  return {
+    area: chooseArea(status, profile),
+    isRetrying: sessionRetry.isRetrying || profile.isFetching,
+    problem,
+    retry,
+  };
 }

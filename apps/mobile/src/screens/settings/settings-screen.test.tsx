@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -184,13 +184,11 @@ function renderSettings({
   onOpenProfile = () => {
     // Most tests are about something else on this screen.
   },
-  queryClient = createTestQueryClient(),
 }: {
   onOpenProfile?: () => void;
-  queryClient?: QueryClient;
 } = {}) {
   return renderWithProviders(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <SettingsScreen
         danger={DANGER}
         muted={MUTED}
@@ -283,29 +281,21 @@ test("Android는 로그아웃이 시작되면 진행 중임을 화면 읽기에 
   }
 });
 
-test("로그아웃이 실패해도 이전 사용자의 캐시는 남기지 않는다", async () => {
+test("로그아웃이 실패하면 그 자리에서 다시 시도할 수 있다", async () => {
   const fake = resetFakeSupabase({ session: createFakeSession() });
-  const queryClient = createTestQueryClient();
 
   fake.auth.signOut.mockResolvedValueOnce({
     error: new Error("Network request failed"),
   } as never);
 
-  await renderSettings({ queryClient });
-
-  queryClient.setQueryData(["notes"], ["이전 사용자의 데이터"]);
+  await renderSettings();
 
   await act(() => {
     fireEvent.press(screen.getByRole("button", { name: "로그아웃" }));
   });
 
-  // The cache is emptied whatever else failed, so the next person to sign in on
-  // this device cannot read what the previous one left behind.
-  await waitFor(() => {
-    expect(queryClient.getQueryData(["notes"])).toBeUndefined();
-  });
-
   expect(await screen.findByTestId("sign-out-error")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "로그아웃" })).toBeEnabled();
 });
 
 test("현재 공개 프로필을 화면 위에 보여 준다", async () => {

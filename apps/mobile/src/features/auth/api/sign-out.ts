@@ -12,8 +12,7 @@ import { signOutOfGoogle } from "./google-sign-in";
  * Withdrawing provider consent and signing out everywhere are separate features.
  *
  * The provider step runs even when Supabase failed, so a dead local session
- * cannot leave Google signed in behind it. Emptying the query cache belongs to
- * the sign-out state, which runs it whatever this call did.
+ * cannot leave Google signed in behind it.
  */
 export async function signOut(client: SupabaseClient<Database>): Promise<void> {
   let failure: unknown;

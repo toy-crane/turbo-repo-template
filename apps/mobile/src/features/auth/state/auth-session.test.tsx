@@ -1,4 +1,5 @@
 import { beforeEach, expect, jest, test } from "@jest/globals";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { AppState, type AppStateStatus, Text } from "react-native";
@@ -7,6 +8,7 @@ import {
   createFakeSession,
   resetFakeSupabase,
 } from "@/shared/test/fake-supabase";
+import { createTestQueryClient } from "@/shared/test/render-with-providers";
 import { AuthSessionProvider } from "./auth-session";
 
 jest.mock("@/shared/supabase/client", () => ({
@@ -22,9 +24,11 @@ beforeEach(() => {
 
 function provider(): ReactElement {
   return (
-    <AuthSessionProvider>
-      <Text>app</Text>
-    </AuthSessionProvider>
+    <QueryClientProvider client={createTestQueryClient()}>
+      <AuthSessionProvider>
+        <Text>app</Text>
+      </AuthSessionProvider>
+    </QueryClientProvider>
   );
 }
 

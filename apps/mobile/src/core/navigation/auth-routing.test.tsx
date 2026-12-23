@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, jest, test } from "@jest/globals";
+import { AuthRetryableFetchError } from "@supabase/supabase-js";
+import { fireEvent } from "@testing-library/react-native";
 import {
   act,
   renderRouter,
@@ -86,45 +88,71 @@ test("세션이 없으면 로그인 화면을 연다", async () => {
   expect(screen.queryByLabelText("Home placeholder")).toBeNull();
 });
 
-test("읽을 수 없는 저장값은 로그인 상태로 보지 않고 로컬 세션을 지운다", async () => {
-  const fake = resetFakeSupabase({
-    sessionError: new Error("Invalid Refresh Token"),
-  });
+test("더 쓸 수 없는 세션이면 로그인 화면을 연다", async () => {
+  resetFakeSupabase({ sessionError: new Error("Invalid Refresh Token") });
 
   await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
   });
-
-  expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
 });
 
-test("네트워크 때문에 확인하지 못한 세션은 지우지 않는다", async () => {
+test("연결이 끊겨 확인하지 못한 세션은 로그아웃으로 다루지 않는다", async () => {
   const fake = resetFakeSupabase({
-    sessionError: Object.assign(new Error("Failed to fetch"), {
-      name: "AuthRetryableFetchError",
-    }),
+    sessionError: new AuthRetryableFetchError("Failed to fetch", 0),
   });
 
   await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
-    expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
+    expect(screen.getByTestId("profile-unavailable")).toBeOnTheScreen();
   });
 
-  // The refresh token is still good; throwing it away would make an offline
-  // launch cost the person a new sign-in.
+  // The refresh token is still good, so an offline launch must not cost the
+  // person a new sign-in.
+  expect(screen.queryByLabelText("Google로 계속하기")).toBeNull();
   expect(fake.auth.signOut).not.toHaveBeenCalled();
+
+  // Supabase announces a refresh that worked before it answers the caller.
+  fake.auth.getSession.mockImplementationOnce(() => {
+    const session = createFakeSession();
+
+    fake.emit(session);
+
+    return Promise.resolve({ data: { session }, error: null });
+  });
+
+  await act(() => {
+    fireEvent.press(
+      screen.getByRole("button", { name: "프로필 다시 불러오기" })
+    );
+  });
+
+  await waitFor(() => {
+    expect(screen.getByLabelText("Home placeholder")).toBeOnTheScreen();
+  });
 });
 
-test("세션이 끝나면 보호 화면을 닫고 로그인 화면으로 보낸다", async () => {
+test("다른 곳에서 삭제한 계정이면 로그인 화면으로 돌아간다", async () => {
+  resetFakeSupabase({ accountIsGone: true, session: createFakeSession() });
+
+  await renderRouter("./app", { initialUrl: "/" });
+
+  await waitFor(() => {
+    expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
+  });
+});
+
+test("세션이 끝나면 캐시를 비우고 로그인 화면으로 보낸다", async () => {
   const fake = resetFakeSupabase({ session: createFakeSession() });
   const router = await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Home placeholder")).toBeOnTheScreen();
   });
+
+  queryClient.setQueryData(["notes"], ["이전 사용자의 데이터"]);
 
   await act(() => {
     fake.emit(null);
@@ -135,4 +163,6 @@ test("세션이 끝나면 보호 화면을 닫고 로그인 화면으로 보낸�
   });
 
   expect(screen.queryByLabelText("Home placeholder")).toBeNull();
+  // Nothing of theirs is left for whoever signs in on this device next.
+  expect(queryClient.getQueryData(["notes"])).toBeUndefined();
 });

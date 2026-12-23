@@ -38,6 +38,13 @@ const STREAMING_CONFIG = {
 } as const;
 
 /**
+ * What a link in an answer may open. The model writes the address, and what it
+ * read may have told it what to write, so a link never reaches the phone,
+ * messages or another app's own scheme.
+ */
+const OPENABLE_LINK = /^(https?|mailto):/i;
+
+/**
  * An answer, drawn as Markdown while it is still arriving.
  *
  * `EnrichedMarkdownText` draws the stream directly. Tables and code blocks stay
@@ -135,6 +142,10 @@ export function MarkdownAnswer({
     ]
   );
   const openLink = useCallback((event: LinkPressEvent) => {
+    if (!OPENABLE_LINK.test(event.url)) {
+      return;
+    }
+
     openURL(event.url).catch(() => {
       // An address the system cannot open leaves the answer on screen, which
       // is also what a person can act on: the link text is still there to copy.

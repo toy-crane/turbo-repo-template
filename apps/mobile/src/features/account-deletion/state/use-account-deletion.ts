@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { Alert } from "react-native";
 
@@ -25,7 +24,6 @@ export interface AccountDeletionState {
 export function useAccountDeletion(): AccountDeletionState {
   const [failure, setFailure] = useState<string | undefined>();
   const [isDeleting, setIsDeleting] = useState(false);
-  const queryClient = useQueryClient();
   const running = useRef<"idle" | "running">("idle");
 
   const deleteCurrentAccount = useCallback(async () => {
@@ -50,12 +48,9 @@ export function useAccountDeletion(): AccountDeletionState {
         // local account choice when Google was the sign-in method.
         await signOut(client);
       } catch {
-        // auth-js removes the local session before returning a non-ignored
-        // sign-out error. The deleted account cannot be restored here, so the
-        // app still has to finish removing this user's local data.
+        // The account is gone either way. If the session outlived this, the
+        // next profile read finds no account behind it and ends it.
       }
-
-      queryClient.clear();
     } catch {
       // A lost response can mean the server finished after all. Keeping the
       // current session lets the person retry; the Edge Function is idempotent.
@@ -64,7 +59,7 @@ export function useAccountDeletion(): AccountDeletionState {
       running.current = "idle";
       setIsDeleting(false);
     }
-  }, [queryClient]);
+  }, []);
 
   const confirmDeletion = useCallback(() => {
     // Already running: the row is showing progress, and a second dialog would

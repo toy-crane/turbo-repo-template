@@ -1,3 +1,4 @@
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import {
   type ImagePickerResult,
   launchCameraAsync,
@@ -8,86 +9,99 @@ import {
 import { useCallback, useState } from "react";
 
 import type { ChosenPhoto } from "@/features/auth/api/avatar";
-
-/** A photo the person chose, plus where to read it from until it is saved. */
-export interface PhotoChoice {
-  photo: ChosenPhoto;
-  /** The local file, shown as the preview while the draft is unsaved. */
-  uri: string;
-}
+import {
+  CAMERA_DENIED_MESSAGE,
+  PHOTO_FAILED_MESSAGE,
+} from "@/features/auth/ui/profile-labels";
 
 /**
  * What both pickers ask the operating system for.
  *
  * `allowsEditing` with a square aspect is the picker's own crop step, not an
  * editor this app built: it is how the OS asks which part of a photo the person
- * means. It also keeps what gets uploaded to roughly avatar size, so a 12
- * megapixel photo does not travel whole to become a 96 point circle.
- *
- * `base64` because the bytes have to reach storage, and reading the file back
- * off disk afterwards would need another native module to do what the picker has
- * already done.
+ * means.
  */
 const PICKER_OPTIONS = {
   allowsEditing: true,
   aspect: [1, 1] as [number, number],
-  base64: true,
   mediaTypes: ["images"] as MediaType[],
-  quality: 0.8,
 };
 
-const DEFAULT_MIME = "image/jpeg";
+/** Sharp at the largest size the app draws, on the densest screens. */
+const AVATAR_PIXELS = 512;
 
-function toChoice(result: ImagePickerResult): PhotoChoice | undefined {
-  const asset = result.canceled ? undefined : result.assets[0];
+/**
+ * Makes the picture small enough to store. The crop keeps the full resolution,
+ * so a square out of a 48 megapixel photo can be larger than the bucket takes.
+ */
+async function toChosenPhoto(
+  result: ImagePickerResult
+): Promise<ChosenPhoto | undefined> {
+  const asset = result.assets?.[0];
 
-  if (!asset?.base64) {
+  if (!asset) {
     return;
   }
 
-  return {
-    photo: { base64: asset.base64, mimeType: asset.mimeType ?? DEFAULT_MIME },
-    uri: asset.uri,
-  };
+  const image = await ImageManipulator.manipulate(asset.uri, {
+    maxHeight: AVATAR_PIXELS,
+    maxWidth: AVATAR_PIXELS,
+  }).renderAsync();
+  const { base64, uri } = await image.saveAsync({
+    base64: true,
+    compress: 0.8,
+    format: SaveFormat.JPEG,
+  });
+
+  return base64 ? { base64, uri } : undefined;
 }
 
 export interface PhotoSource {
-  /** True after the camera was refused, until another route succeeds. */
-  isCameraDenied: boolean;
-  pickFromLibrary: () => Promise<PhotoChoice | undefined>;
-  takePhoto: () => Promise<PhotoChoice | undefined>;
+  /** Why there is no new photo, until the person tries another way. */
+  notice: string | undefined;
+  pickFromLibrary: () => Promise<ChosenPhoto | undefined>;
+  takePhoto: () => Promise<ChosenPhoto | undefined>;
 }
 
 /**
- * The two ways to get a new profile picture, and the one way they fail.
+ * The two ways to get a new profile picture.
  *
- * A refused camera is not an error state for the screen — the person can still
- * choose from their library, and doing so clears the notice, because it stops
- * being useful the moment they have a photo. Allowing the camera later clears it
- * for the same reason.
+ * Neither a refused camera nor an unreadable photo is an error state for the
+ * screen: the person can still choose another way, and trying one clears the
+ * notice.
  */
 export function usePhotoSource(): PhotoSource {
-  const [isCameraDenied, setIsCameraDenied] = useState(false);
+  const [notice, setNotice] = useState<string | undefined>();
+
+  const choose = useCallback(
+    async (openPicker: () => Promise<ImagePickerResult>) => {
+      setNotice(undefined);
+
+      try {
+        return await toChosenPhoto(await openPicker());
+      } catch {
+        setNotice(PHOTO_FAILED_MESSAGE);
+      }
+    },
+    []
+  );
 
   const takePhoto = useCallback(async () => {
     const permission = await requestCameraPermissionsAsync();
 
     if (!permission.granted) {
-      setIsCameraDenied(true);
+      setNotice(CAMERA_DENIED_MESSAGE);
 
       return;
     }
 
-    setIsCameraDenied(false);
+    return choose(() => launchCameraAsync(PICKER_OPTIONS));
+  }, [choose]);
 
-    return toChoice(await launchCameraAsync(PICKER_OPTIONS));
-  }, []);
+  const pickFromLibrary = useCallback(
+    () => choose(() => launchImageLibraryAsync(PICKER_OPTIONS)),
+    [choose]
+  );
 
-  const pickFromLibrary = useCallback(async () => {
-    setIsCameraDenied(false);
-
-    return toChoice(await launchImageLibraryAsync(PICKER_OPTIONS));
-  }, []);
-
-  return { isCameraDenied, pickFromLibrary, takePhoto };
+  return { notice, pickFromLibrary, takePhoto };
 }

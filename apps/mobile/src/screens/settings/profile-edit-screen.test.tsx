@@ -1,5 +1,5 @@
 import { beforeEach, expect, jest, test } from "@jest/globals";
-import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -7,6 +7,7 @@ import {
   userEvent,
   waitFor,
 } from "@testing-library/react-native";
+import { ImageManipulator } from "expo-image-manipulator";
 import {
   launchCameraAsync,
   launchImageLibraryAsync,
@@ -45,6 +46,22 @@ jest.mock("@/shared/supabase/client", () => ({
     (
       require("@/shared/test/fake-supabase") as typeof import("@/shared/test/fake-supabase")
     ).getFakeSupabase().client,
+}));
+
+jest.mock("expo-image-manipulator", () => ({
+  ImageManipulator: {
+    manipulate: jest.fn(() => ({
+      renderAsync: () =>
+        Promise.resolve({
+          saveAsync: () =>
+            Promise.resolve({
+              base64: "/9j/4AAQ",
+              uri: "file:///tmp/avatar.jpg",
+            }),
+        }),
+    })),
+  },
+  SaveFormat: { JPEG: "jpeg" },
 }));
 
 jest.mock("expo-image-picker", () => ({
@@ -207,15 +224,9 @@ const SAVED = {
   username: "minseokim",
 };
 
-/** A photo the picker would hand back: one pixel, already base64. */
+/** A photo the picker would hand back. */
 const PICKED_PHOTO = {
-  assets: [
-    {
-      base64: "/9j/4AAQ",
-      mimeType: "image/jpeg",
-      uri: "file:///tmp/photo.jpg",
-    },
-  ],
+  assets: [{ uri: "file:///tmp/photo.jpg" }],
   canceled: false,
 } as never;
 
@@ -260,15 +271,9 @@ function ProfileEditHarness({ onSaved }: { onSaved?: () => void }) {
   );
 }
 
-async function renderEditor({
-  onSaved,
-  queryClient = createTestQueryClient(),
-}: {
-  onSaved?: () => void;
-  queryClient?: QueryClient;
-} = {}) {
+async function renderEditor({ onSaved }: { onSaved?: () => void } = {}) {
   const view = await renderWithProviders(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <ProfileEditHarness onSaved={onSaved} />
     </QueryClientProvider>
   );
@@ -466,6 +471,12 @@ test("사진을 고르면 저장할 때 자기 폴더에 올리고 프로필이 
   await waitFor(() => {
     expect(fake.storedObjects()[0]?.path).toMatch(OWN_FOLDER);
   });
+
+  // A crop keeps the full resolution, which can be more than the bucket takes.
+  expect(ImageManipulator.manipulate).toHaveBeenCalledWith(
+    "file:///tmp/photo.jpg",
+    { maxHeight: 512, maxWidth: 512 }
+  );
 
   const saved = fake.storedProfile();
 
@@ -677,7 +688,7 @@ test("카메라를 거부하면 안내하고, 보관함을 고르면 안내를 �
   await user.press(screen.getByTestId("profile-edit-photo"));
   await choosePhotoSource(0);
 
-  expect(await screen.findByTestId("profile-camera-denied")).toHaveTextContent(
+  expect(await screen.findByTestId("profile-photo-notice")).toHaveTextContent(
     "카메라 접근을 허용하면 바로 프로필 사진을 찍을 수 있어요. 설정에서 권한을 바꿀 수 있어요."
   );
   expect(mockPicker.launchCamera).not.toHaveBeenCalled();
@@ -687,8 +698,34 @@ test("카메라를 거부하면 안내하고, 보관함을 고르면 안내를 �
 
   // The notice stops being useful the moment they have a photo another way.
   await waitFor(() => {
-    expect(screen.queryByTestId("profile-camera-denied")).toBeNull();
+    expect(screen.queryByTestId("profile-photo-notice")).toBeNull();
   });
+});
+
+test("사진을 열지 못하면 안내하고 다른 사진을 고를 수 있다", async () => {
+  mockPicker.launchLibrary.mockRejectedValueOnce(
+    new Error("The photo is still in iCloud")
+  );
+  mockPicker.launchLibrary.mockResolvedValue(PICKED_PHOTO);
+
+  await renderEditor();
+
+  const user = userEvent.setup();
+
+  await user.press(screen.getByTestId("profile-edit-photo"));
+  await choosePhotoSource(1);
+
+  expect(await screen.findByTestId("profile-photo-notice")).toHaveTextContent(
+    "다른 사진으로 다시 시도해 주세요. 사진을 불러오지 못했어요."
+  );
+
+  await user.press(screen.getByTestId("profile-edit-photo"));
+  await choosePhotoSource(1);
+
+  await waitFor(() => {
+    expect(screen.queryByTestId("profile-photo-notice")).toBeNull();
+  });
+  expect(screen.getByTestId("save-button")).toBeEnabled();
 });
 
 /**
@@ -788,12 +825,11 @@ test("계정 삭제는 화면을 옮기지 않고 그 자리에서 확인창을 
   expect(screen.getByTestId("profile-nickname").props.value).toBe("김민서");
 });
 
-test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를 지운다", async () => {
+test("확인 뒤 한 번만 삭제하고 기기 로그인을 지운다", async () => {
   const fake = resetFakeSupabase({
     profile: createProfileRow(SAVED),
     session: createFakeSession(),
   });
-  const queryClient = createTestQueryClient();
   const dialog = captureDeletionDialog();
   let finishDeletion = () => {
     // Replaced by the pending call below.
@@ -807,8 +843,7 @@ test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를
       })
   );
 
-  await renderEditor({ queryClient });
-  queryClient.setQueryData(["notes"], ["현재 사용자의 데이터"]);
+  await renderEditor();
 
   await openDeletionDialog();
   await act(() => {
@@ -836,7 +871,6 @@ test("확인 뒤 한 번만 삭제하고 기기 로그인과 사용자 캐시를
     expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
   expect(fake.functions.invoke).toHaveBeenCalledTimes(1);
-  expect(queryClient.getQueryData(["notes"])).toBeUndefined();
 });
 
 test("Android는 삭제가 시작되면 진행 중임을 화면 읽기에 알린다", async () => {
@@ -924,7 +958,6 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
     profile: createProfileRow(SAVED),
     session: createFakeSession(),
   });
-  const queryClient = createTestQueryClient();
   const dialog = captureDeletionDialog();
 
   fake.functions.invoke.mockResolvedValueOnce({
@@ -932,8 +965,7 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
     error: new Error("Network request failed"),
   } as never);
 
-  await renderEditor({ queryClient });
-  queryClient.setQueryData(["notes"], ["현재 사용자의 데이터"]);
+  await renderEditor();
 
   await openDeletionDialog();
   await act(async () => {
@@ -946,7 +978,6 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
   );
   expect(screen.queryByTestId("account-deletion-notice")).toBeNull();
   expect(fake.auth.signOut).not.toHaveBeenCalled();
-  expect(queryClient.getQueryData(["notes"])).toEqual(["현재 사용자의 데이터"]);
 
   await openDeletionDialog();
   await act(async () => {
@@ -955,5 +986,4 @@ test("삭제가 실패하면 설명 자리에 안내가 서고 다시 시도할 
 
   expect(fake.functions.invoke).toHaveBeenCalledTimes(2);
   expect(fake.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
-  expect(queryClient.getQueryData(["notes"])).toBeUndefined();
 });

@@ -1,5 +1,10 @@
 import { jest } from "@jest/globals";
-import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
+import {
+  AuthApiError,
+  type AuthChangeEvent,
+  type Session,
+  type User,
+} from "@supabase/supabase-js";
 
 /**
  * A stand-in for the Supabase client, controllable from a test.
@@ -43,6 +48,8 @@ export interface FakeMinimumVersion {
 }
 
 export interface FakeSupabaseOptions {
+  /** The account was deleted elsewhere while this device kept its session. */
+  accountIsGone?: boolean;
   /** Makes the profile read hang until settleProfile() runs. */
   holdProfile?: boolean;
   /** Makes getSession hang until settleSession() runs, for the checking state. */
@@ -175,8 +182,26 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
         ? { data: { session: null }, error: options.sessionError }
         : { data: { session }, error: null };
     }),
+    getUser: jest.fn(() =>
+      Promise.resolve(
+        options.accountIsGone
+          ? {
+              data: { user: null },
+              error: new AuthApiError(
+                "User from sub claim in JWT does not exist",
+                403,
+                "user_not_found"
+              ),
+            }
+          : { data: { user: session?.user ?? null }, error: null }
+      )
+    ),
     onAuthStateChange: jest.fn((listener: AuthListener) => {
       listeners.add(listener);
+      // Like the real client, which leaves out why there is no session.
+      gate.then(() =>
+        listener("INITIAL_SESSION", options.sessionError ? null : session)
+      );
 
       return {
         data: {
@@ -226,9 +251,14 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
   const readProfileRow = async () => {
     await profileGate;
 
-    return profileError
-      ? { data: null, error: profileError }
-      : { data: { ...profileRow }, error: null };
+    if (profileError) {
+      return { data: null, error: profileError };
+    }
+
+    return {
+      data: options.accountIsGone ? null : { ...profileRow },
+      error: null,
+    };
   };
 
   const saveProfileRow = async (values: Record<string, unknown>) => {
@@ -259,11 +289,12 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
       const builder = {
         eq: () => builder,
         maybeSingle: () =>
-          Promise.resolve({
-            data: minimumVersionError ? null : minimumVersion,
-            error: minimumVersionError,
-          }),
-        single: () => readProfileRow(),
+          table === "profiles"
+            ? readProfileRow()
+            : Promise.resolve({
+                data: minimumVersionError ? null : minimumVersion,
+                error: minimumVersionError,
+              }),
       };
 
       return builder;

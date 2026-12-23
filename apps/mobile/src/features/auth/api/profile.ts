@@ -1,7 +1,8 @@
 import type { Database } from "@repo/supabase";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { isAuthApiError, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { ProviderIdentity } from "./provider-sign-in";
+import { signOut } from "./sign-out";
 
 /** The profile values a screen shows. The row itself holds more. */
 export interface UserProfile {
@@ -65,6 +66,24 @@ function toUserProfile(row: {
 }
 
 /**
+ * Signs out when the account behind this session is gone.
+ *
+ * The database makes and removes the profile together with the account, so a
+ * missing row usually means the account was deleted on another device. The
+ * access token outlives it by up to an hour. But a request sent without the
+ * session finds no row either, so Supabase Auth has the last word.
+ */
+async function signOutIfAccountIsGone(
+  client: SupabaseClient<Database>
+): Promise<void> {
+  const { error } = await client.auth.getUser();
+
+  if (isAuthApiError(error) && error.code === "user_not_found") {
+    await signOut(client);
+  }
+}
+
+/**
  * Reads the signed-in person's own profile.
  *
  * No user id filter beyond `eq("id", userId)` is needed for safety: the
@@ -79,10 +98,16 @@ export async function readProfile(
     .from("profiles")
     .select(PROFILE_COLUMNS)
     .eq("id", userId)
-    .single();
+    .maybeSingle();
 
   if (error) {
     throw error;
+  }
+
+  if (!data) {
+    await signOutIfAccountIsGone(client);
+
+    throw new Error("The signed-in person has no profile row.");
   }
 
   return toUserProfile(data);

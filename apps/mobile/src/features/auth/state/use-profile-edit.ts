@@ -36,7 +36,7 @@ import { USERNAME_CHECK_DELAY_MS } from "./use-username-step";
 import { isUsernameLockActive } from "./username-lock";
 
 /** The picture the person is proposing: unset, deleted, or a new one. */
-type PhotoDraft = { photo: ChosenPhoto; uri: string } | null | undefined;
+type PhotoDraft = ChosenPhoto | null | undefined;
 
 export interface ProfileEdit {
   /** The picture to show right now, draft included. Null draws the initial. */
@@ -64,7 +64,7 @@ export interface ProfileEdit {
   policyNote: string;
   save: (confirmChange: (proceed: () => void) => void) => void;
   saveFailure: string | undefined;
-  setPhoto: (photo: ChosenPhoto, uri: string) => void;
+  setPhoto: (photo: ChosenPhoto) => void;
   suggestions: string[];
   username: string;
   usernameMessage: string | undefined;
@@ -164,9 +164,9 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
     setUsername(normalizeUsernameInput(value));
   }, []);
 
-  const setPhoto = useCallback((photo: ChosenPhoto, uri: string) => {
+  const setPhoto = useCallback((photo: ChosenPhoto) => {
     setSaveFailure(undefined);
-    setPhotoDraft({ photo, uri });
+    setPhotoDraft(photo);
   }, []);
 
   const deletePhoto = useCallback(() => {
@@ -194,11 +194,7 @@ export function useProfileEdit(onSaved: () => void): ProfileEdit {
     save.mutate(
       {
         displayName: normalizeNickname(nickname),
-        // Left out entirely when the picture was never touched, so saving a
-        // nickname does not clear a photo the person did not open the menu for.
-        ...(photoDraft === undefined
-          ? {}
-          : { photo: photoDraft === null ? null : photoDraft.photo }),
+        photo: photoDraft,
         username,
       },
       {
