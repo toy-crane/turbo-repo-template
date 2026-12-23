@@ -10,6 +10,9 @@ import { StyleSheet, View } from "react-native";
 import { renderWithHeroUI } from "@/shared/test/render-with-heroui";
 import { Button } from "./button";
 
+/** A class that pins the height, unlike `min-h-*`, which lets it grow. */
+const FIXED_HEIGHT_CLASS = /(^|\s)h-/;
+
 test("진행 중에도 원래 이름을 유지하고 다시 누를 수 없게 한다", async () => {
   const onPress = jest.fn();
 
@@ -55,6 +58,9 @@ test("전폭 버튼에서도 진행 표시를 가운데 문구 바로 앞에 둔
 
   expect(leadingContent.props.className).toContain("right-full");
   expect(leadingContent.props.className).not.toContain("left-");
+  // Jest lays nothing out, so the class stands in for what a device showed: in
+  // a column the spinner is placed off the screen.
+  expect(screen.getByRole("button").props.className).toContain("flex-row");
 });
 
 test("기본 너비를 정하지 않고 사용처가 준 너비를 따른다", async () => {
@@ -89,7 +95,6 @@ test("진행 중에는 작업을 시작하기 전의 실제 크기를 유지한�
     height: 48,
     width: 104,
   });
-  expect(pendingButton.props.className).not.toContain("h-auto!");
 });
 
 test("처음부터 진행 중이면 측정 전까지 내용에 맞춘 높이를 유지한다", async () => {
@@ -97,14 +102,14 @@ test("처음부터 진행 중이면 측정 전까지 내용에 맞춘 높이를 
 
   const button = screen.getByRole("button");
 
-  expect(button.props.className).toContain("h-auto!");
+  expect(button.props.className).not.toMatch(FIXED_HEIGHT_CLASS);
   expect(StyleSheet.flatten(button.props.style)).not.toHaveProperty("height");
 });
 
 test.each([
-  { className: "h-auto! min-h-10 px-[30px]! py-2.5", size: "sm" as const },
-  { className: "h-auto! min-h-12 px-8! py-3", size: "md" as const },
-  { className: "h-auto! min-h-14 px-9! py-3.5", size: "lg" as const },
+  { className: "min-h-10 rounded-3xl px-[30px] py-2.5", size: "sm" as const },
+  { className: "min-h-12 rounded-3xl px-8 py-3", size: "md" as const },
+  { className: "min-h-14 rounded-4xl px-9 py-3.5", size: "lg" as const },
 ])(
   "$size 버튼은 글자 크기를 제한하지 않고 내용에 맞춰 늘어난다",
   async ({ className, size }) => {
@@ -117,8 +122,15 @@ test.each([
     expect(label.props.adjustsFontSizeToFit).toBeUndefined();
     expect(label.props.numberOfLines).toBeUndefined();
     expect(button.props.className).toContain(className);
-    expect(StyleSheet.flatten(button.props.style)).not.toHaveProperty(
-      "paddingHorizontal"
-    );
+    expect(button.props.className).not.toMatch(FIXED_HEIGHT_CLASS);
   }
 );
+
+test("사용처가 준 클래스가 버튼의 기본 클래스를 이긴다", async () => {
+  await renderWithHeroUI(<Button className="px-4">내용만큼</Button>);
+
+  const { className } = screen.getByRole("button").props;
+
+  expect(className).toContain("px-4");
+  expect(className).not.toContain("px-8");
+});
