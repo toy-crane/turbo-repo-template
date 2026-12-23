@@ -27,7 +27,17 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
+      [
+        "onesignal-expo-plugin",
+        {
+          "mode": "development",
+          "disableLocation": true,
+          "disableInAppMessages": true
+        }
+      ],
       "expo-router",
+      "expo-localization",
+      "@sentry/react-native/expo",
       "expo-font",
       [
         "expo-splash-screen",

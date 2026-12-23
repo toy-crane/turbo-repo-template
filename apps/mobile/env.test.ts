@@ -8,6 +8,10 @@ const googleIosClientIdVariable = /EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID/;
 const googleWebClientIdVariable = /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID/;
 const invalidFormattedVariables =
   /EXPO_PUBLIC_API_URL[\s\S]*EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID[\s\S]*EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID[\s\S]*EXPO_PUBLIC_SUPABASE_URL/;
+const oneSignalAppIdVariable = /EXPO_PUBLIC_ONESIGNAL_APP_ID/;
+const postHogHostVariable = /EXPO_PUBLIC_POSTHOG_HOST/;
+const postHogTokenVariable = /EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN/;
+const sentryDsnVariable = /EXPO_PUBLIC_SENTRY_DSN/;
 const sessionApiPortVariable = /EXPO_PUBLIC_DEV_SESSION_API_PORT/;
 const supabasePublishableKeyVariable = /EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY/;
 const supabaseUrlVariable = /EXPO_PUBLIC_SUPABASE_URL/;
@@ -16,6 +20,10 @@ const validEnv = {
   EXPO_PUBLIC_API_URL: "http://127.0.0.1:3900",
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: "123456789-ios.apps.googleusercontent.com",
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: "123456789-web.apps.googleusercontent.com",
+  EXPO_PUBLIC_ONESIGNAL_APP_ID: "00000000-0000-4000-8000-000000000000",
+  EXPO_PUBLIC_POSTHOG_HOST: "https://posthog.example.com",
+  EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN: "phc_test_only",
+  EXPO_PUBLIC_SENTRY_DSN: "https://public@sentry.example.com/1",
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_only",
   EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
 };
@@ -52,6 +60,10 @@ describe("parseMobileEnv", () => {
     expect(message).toMatch(apiUrlVariable);
     expect(message).toMatch(googleIosClientIdVariable);
     expect(message).toMatch(googleWebClientIdVariable);
+    expect(message).toMatch(oneSignalAppIdVariable);
+    expect(message).toMatch(postHogHostVariable);
+    expect(message).toMatch(postHogTokenVariable);
+    expect(message).toMatch(sentryDsnVariable);
     expect(message).toMatch(supabasePublishableKeyVariable);
     expect(message).toMatch(supabaseUrlVariable);
   });
@@ -66,6 +78,12 @@ describe("parseMobileEnv", () => {
         EXPO_PUBLIC_SUPABASE_URL: "127.0.0.1:54321",
       })
     ).toThrow(invalidFormattedVariables);
+  });
+
+  test("OneSignal 앱 ID는 UUID만 받는다", () => {
+    expect(() =>
+      parseMobileEnv({ ...validEnv, EXPO_PUBLIC_ONESIGNAL_APP_ID: "my-app" })
+    ).toThrow(oneSignalAppIdVariable);
   });
 
   test("개발 세션 포트가 있으면 일반 URL보다 우선한다", () => {

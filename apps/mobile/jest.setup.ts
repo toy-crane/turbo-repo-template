@@ -22,6 +22,11 @@ process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID =
   "123456789-ios.apps.googleusercontent.com";
 process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID =
   "123456789-web.apps.googleusercontent.com";
+process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID =
+  "00000000-0000-4000-8000-000000000000";
+process.env.EXPO_PUBLIC_POSTHOG_HOST = "https://posthog.example.com";
+process.env.EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN = "phc_test_only";
+process.env.EXPO_PUBLIC_SENTRY_DSN = "https://public@sentry.example.com/1";
 process.env.EXPO_PUBLIC_SUPABASE_URL = "http://127.0.0.1:54321";
 process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_only";
 
@@ -172,6 +177,55 @@ jest.mock("react-native-nitro-google-signin", () => {
     },
   };
 });
+
+// Reports and notifications leave the app through these SDKs' native modules or
+// the network. Tests check what the app handed over, not what was delivered.
+jest.mock("@sentry/react-native", () => ({
+  init: jest.fn(),
+  setUser: jest.fn(),
+  wrap: (component: unknown) => component,
+}));
+
+jest.mock("posthog-react-native", () => {
+  class PostHog {
+    private userId: string | undefined;
+    capture = jest.fn();
+    getAnonymousId = () => "anonymous";
+    getDistinctId = () => this.userId ?? "anonymous";
+    identify = jest.fn((userId: string) => {
+      this.userId = userId;
+    });
+    reset = jest.fn(() => {
+      this.userId = undefined;
+    });
+    screen = jest.fn();
+  }
+
+  return { PostHog };
+});
+
+jest.mock("react-native-onesignal", () => ({
+  OneSignal: {
+    initialize: jest.fn(),
+    login: jest.fn(),
+    logout: jest.fn(),
+    Notifications: {
+      canRequestPermission: jest.fn(() => Promise.resolve(true)),
+      requestPermission: jest.fn(() => Promise.resolve(true)),
+    },
+    User: {
+      pushSubscription: {
+        addEventListener: jest.fn(),
+        getOptedInAsync: jest.fn(() => Promise.resolve(false)),
+        optIn: jest.fn(),
+        optOut: jest.fn(),
+        removeEventListener: jest.fn(),
+      },
+    },
+  },
+}));
+
+jest.mock("expo-application", () => ({ nativeApplicationVersion: "1.9.0" }));
 
 // The Markdown renderer is a Fabric view, so it draws nothing under Jest. Start
 // with the package's own mock, then keep every text-renderer prop on the stand-in

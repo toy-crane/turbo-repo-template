@@ -37,11 +37,18 @@ export interface FakeStorageObject {
   path: string;
 }
 
+export interface FakeMinimumVersion {
+  store_url: string;
+  version: string;
+}
+
 export interface FakeSupabaseOptions {
   /** Makes the profile read hang until settleProfile() runs. */
   holdProfile?: boolean;
   /** Makes getSession hang until settleSession() runs, for the checking state. */
   holdSession?: boolean;
+  /** The oldest version that may run. Left out, every version may. */
+  minimumVersion?: FakeMinimumVersion;
   profile?: FakeProfileRow;
   profileError?: Error;
   session?: Session | null;
@@ -146,6 +153,8 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
   const taken = new Set(options.takenUsernames ?? []);
 
   let { profileError } = options;
+  let minimumVersion = options.minimumVersion ?? null;
+  let minimumVersionError: Error | null = null;
   let nextSaveError: Error | undefined;
   /** Set while a test wants the next save to stay in flight. */
   let saveGate: Promise<void> | undefined;
@@ -249,6 +258,11 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
     select: (_columns: string) => {
       const builder = {
         eq: () => builder,
+        maybeSingle: () =>
+          Promise.resolve({
+            data: minimumVersionError ? null : minimumVersion,
+            error: minimumVersionError,
+          }),
         single: () => readProfileRow(),
       };
 
@@ -382,6 +396,10 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
     auth,
     client: { auth, from, functions, rpc, storage } as never,
     emit,
+    /** Makes every later read of the minimum version fail. */
+    failMinimumVersion: (error: Error) => {
+      minimumVersionError = error;
+    },
     /** Makes the next save fail, for the id somebody took a moment earlier. */
     failNextSave: (error: Error) => {
       nextSaveError = error;
@@ -415,6 +433,9 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
       profileError = undefined;
     },
     rpc,
+    setMinimumVersion: (next: FakeMinimumVersion | null) => {
+      minimumVersion = next;
+    },
     settleProfile: () => {
       settleProfile();
     },

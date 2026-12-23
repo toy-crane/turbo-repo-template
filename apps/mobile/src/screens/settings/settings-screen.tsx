@@ -20,6 +20,7 @@ import {
 import { useAuthSession } from "@/features/auth/state/auth-session";
 import { useSignOut } from "@/features/auth/state/use-sign-out";
 import { profileLabels } from "@/features/auth/ui/profile-labels";
+import { usePushSwitch } from "@/features/notifications/state/use-push-switch";
 import { ActionProgress } from "@/shared/ui/action-progress";
 import {
   destructiveActionModifiers,
@@ -48,7 +49,7 @@ export function SettingsScreen({
   onOpenProfile: () => void;
 }) {
   const headerHeight = useHeaderHeight();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+  const push = usePushSwitch();
   const [hapticsEnabled, setHapticsEnabled] = useState(true);
   const { session } = useAuthSession();
   const { data: profile } = useProfile(session?.user.id);
@@ -115,9 +116,9 @@ export function SettingsScreen({
         >
           <Switch
             label={profileLabels.notifications}
-            onValueChange={setNotificationsEnabled}
+            onValueChange={push.setEnabled}
             testID="notifications-switch"
-            value={notificationsEnabled}
+            value={push.isEnabled}
           />
           <Switch
             label={profileLabels.haptics}
