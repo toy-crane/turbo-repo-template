@@ -1,0 +1,41 @@
+---
+import { SUPPORT_EMAIL } from "astro:env/server";
+import mobileApp from "../../../mobile/app.json";
+import BaseLayout from "../layouts/base-layout.astro";
+
+// Google Play checks that this page names the app the way the store does.
+const appName = mobileApp.expo.name;
+const mailSubject = encodeURIComponent(`${appName} 계정 삭제 요청`);
+---
+
+<BaseLayout title={`${appName} 계정 삭제 요청`}>
+  <h1>{appName} 계정 삭제 요청</h1>
+
+  <h2>앱이 없을 때</h2>
+  {
+    SUPPORT_EMAIL ? (
+      <>
+        <p>
+          가입할 때 쓴 메일로 아래 주소에 삭제를 요청해 주세요. 그 메일로 보내기
+          어렵다면 가입한 방법을 함께 적어 주세요. 본인인지 확인한 뒤 삭제해요.
+        </p>
+        <p>
+          <a href={`mailto:${SUPPORT_EMAIL}?subject=${mailSubject}`}>
+            {SUPPORT_EMAIL}
+          </a>
+        </p>
+      </>
+    ) : (
+      <p>요청을 받을 메일 주소를 아직 준비하고 있어요.</p>
+    )
+  }
+
+  <h2>앱에서 바로 삭제하기</h2>
+  <p>설정 &gt; 프로필 &gt; 계정 삭제를 누르면 바로 삭제돼요.</p>
+
+  <h2>삭제되는 정보</h2>
+  <p>
+    로그인 계정, 프로필과 올린 사진이 모두 삭제돼요. 따로 보관하는 정보는 없고,
+    삭제한 뒤에는 되돌릴 수 없어요.
+  </p>
+</BaseLayout>

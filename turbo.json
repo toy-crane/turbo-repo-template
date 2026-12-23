@@ -10,6 +10,17 @@
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**"]
     },
+    // The site takes the app's name from the mobile app's config.
+    "@repo/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/apps/mobile/app.json"
+      ],
+      "env": ["SUPPORT_EMAIL"],
+      "outputs": ["dist/**"]
+    },
     "transit": {
       "dependsOn": ["^transit"]
     },

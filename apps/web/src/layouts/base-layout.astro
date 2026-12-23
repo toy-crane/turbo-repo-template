@@ -9,12 +9,13 @@ const { title } = Astro.props;
 // the trimmed form instead of the raw pathname.
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 
-// Every page carries the same three links so a reviewer can walk all the
+// Every page carries the same links so a reviewer can walk all the
 // routes without typing addresses by hand.
 const NAV_ITEMS = [
   { href: "/", label: "랜딩" },
   { href: "/terms", label: "이용약관" },
   { href: "/privacy", label: "개인정보 처리방침" },
+  { href: "/delete-account", label: "계정 삭제 요청" },
 ];
 ---
 
