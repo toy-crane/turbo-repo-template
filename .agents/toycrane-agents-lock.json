@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "source": "toy-crane/skills",
+  "agents": {
+    "expo-smoke-runner": {
+      "skill": "expo-smoke-test",
+      "targets": {
+        "claude": {
+          "path": ".claude/agents/expo-smoke-runner.md",
+          "sha256": "7a91d9bc9a14c1699162c9d849a28183978ab498dc4e842ecb4d89d36859008d"
+        },
+        "codex": {
+          "path": ".codex/agents/expo-smoke-runner.toml",
+          "sha256": "910c932a73b2329f244b6ed162dbb6a40d77ee68bc91ae57d7b7dfbbdf04681b"
+        }
+      }
+    }
+  }
+}
