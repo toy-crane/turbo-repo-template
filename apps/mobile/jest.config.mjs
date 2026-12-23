@@ -10,6 +10,10 @@ const config = {
       "<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js",
   },
   preset: "jest-expo",
+  // Reanimated's native entry calls a module Jest does not have. Its resolver
+  // picks the web implementation, as its testing guide asks.
+  resolver: "react-native-reanimated/jest/resolver",
+  setupFiles: ["react-native-gesture-handler/jestSetup"],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   transformIgnorePatterns: [
     "node_modules/(?!(.bun|@noble/.*|@t3-oss/.*|ai/.*|@ai-sdk/.*|@workflow/.*|swr|throttleit|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|heroui-native|lucide-react-native|uniwind|tailwind-merge|tailwind-variants|react-navigation|@react-navigation/.*|standard-navigation|@sentry/react-native|native-base|react-native-svg|react-native-nitro-google-signin|react-native-nitro-modules))",

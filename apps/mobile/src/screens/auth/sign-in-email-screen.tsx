@@ -1,6 +1,6 @@
 import { Input } from "heroui-native/input";
 import { TextField } from "heroui-native/text-field";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { View } from "react-native";
 
 import { useEmailRequest } from "@/features/auth/state/use-email-request";
@@ -22,7 +22,7 @@ export function SignInEmailScreen({
   onSent: (email: string) => void;
 }) {
   const form = useEmailRequest(onSent);
-  const inputRef = useFocusOnArrival<TextInput>();
+  const inputRef = useFocusOnArrival<TextInputInstance>();
 
   return (
     <AuthLayout

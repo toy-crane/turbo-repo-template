@@ -6,8 +6,8 @@
 - `CI=1 expo install --check`를 모바일 `check`에 포함해 루트의 `bun run check`가 버전 차이에서 실패하게 한다.
 - 의존성 검사는 변경을 제안하거나 적용하지 않고 종료 코드로만 결과를 알린다.
 - Expo 권장 버전과 다른 패키지는 경고를 숨기기 위해 제외하지 않는다. 권장 버전에서 실제 회귀가 재현되고 다른 버전에서 해결됨을 iOS와 Android Development Build로 확인한 경우에만 `expo.install.exclude`에 넣는다.
-- 현재 Expo 권장 버전보다 새로운 `react-native-keyboard-controller`는 먼저 권장 버전으로 맞춰 로그인 입력, 채팅 입력, 키보드 회피, 스크롤과 닫기를 두 플랫폼에서 확인한다. 실제 회귀가 있을 때만 새 버전을 복구하고 예외 근거를 이 결정에 남긴다.
-- `react-native-keyboard-controller`는 `1.22.3`을 사용하고 `expo.install.exclude`에 등록한다. Expo 권장 버전 `1.21.9`의 Android Development Build에서는 목록을 드래그해 키보드를 닫은 뒤 입력창이 키보드 높이에 남았다. `1.22.3`을 넣어 새로 만든 iOS와 Android Development Build에서는 키보드가 닫힌 뒤 입력창이 화면 아래로 돌아왔고 메시지 전송도 이어졌다.
+- 현재 `expo.install.exclude`에 넣은 패키지는 없다. `react-native-keyboard-controller`도 Expo 권장 버전 `1.22.7`을 사용한다. 버전을 바꿀 때는 로그인 입력, 채팅 입력, 키보드 회피, 스크롤과 닫기를 두 플랫폼에서 확인한다.
+- 앱이 쓰는 Expo Router 기능이 선택적 peer dependency를 요구하면 앱이 직접 설치한다. `NativeTabs`의 Android 아이콘에는 `expo-symbols`가 필요하다.
 
 ## 경계
 
@@ -18,6 +18,11 @@
 ## 이유
 
 lockfile은 모든 환경이 같은 버전을 설치하게 하지만 그 조합이 현재 Expo SDK와 맞는지는 판단하지 않는다. Expo 호환 검사를 일반 코드 검사에 포함하면 JavaScript 검사에서는 보이지 않는 네이티브 버전 차이를 빌드 전에 찾을 수 있다. 권장 버전과 다른 선택은 실제 기기 근거를 요구해 자동 검사와 필요한 예외를 함께 유지한다.
+
+## 보존할 근거
+
+- Expo SDK 57이 권장한 `react-native-keyboard-controller` `1.21.9`의 Android Development Build에서는 목록을 드래그해 키보드를 닫은 뒤 입력창이 키보드 높이에 남아, 당시에는 `1.22.3`을 예외로 등록했다. 2026-12-23 Expo SDK 58이 권장하는 `1.22.7`의 Android Development Build에서는 같은 동작 뒤에 입력창이 화면 아래로 돌아와 예외를 없앴다.
+- Expo SDK 58의 `expo-router`는 `expo-symbols`를 직접 의존하지 않는다. 없으면 `NativeTabs.Trigger.Icon`의 `md` 아이콘을 만들 때 오류를 던진다. `expo install --check`와 타입 검사는 이 누락을 알리지 않는다.
 
 ## 재검토 조건
 

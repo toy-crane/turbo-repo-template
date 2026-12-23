@@ -47,8 +47,7 @@ test("저장된 세션을 읽는 동안에는 로그인 화면도 앱 화면도 
     session: createFakeSession(),
   });
 
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  await renderRouter("./app", { initialUrl: "/" });
 
   expect(screen.getByLabelText("로그인 상태 확인 중")).toBeOnTheScreen();
   expect(screen.queryByLabelText("Google로 계속하기")).toBeNull();
@@ -65,8 +64,7 @@ test("저장된 세션을 읽는 동안에는 로그인 화면도 앱 화면도 
 
 test("유효한 세션이 있으면 로그인 화면 없이 앱 화면을 연다", async () => {
   const fake = resetFakeSupabase({ session: createFakeSession() });
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Home placeholder")).toBeOnTheScreen();
@@ -78,8 +76,7 @@ test("유효한 세션이 있으면 로그인 화면 없이 앱 화면을 연다
 });
 
 test("세션이 없으면 로그인 화면을 연다", async () => {
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
@@ -94,8 +91,7 @@ test("읽을 수 없는 저장값은 로그인 상태로 보지 않고 로컬 �
     sessionError: new Error("Invalid Refresh Token"),
   });
 
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
@@ -111,8 +107,7 @@ test("네트워크 때문에 확인하지 못한 세션은 지우지 않는다",
     }),
   });
 
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Google로 계속하기")).toBeOnTheScreen();
@@ -125,8 +120,7 @@ test("네트워크 때문에 확인하지 못한 세션은 지우지 않는다",
 
 test("세션이 끝나면 보호 화면을 닫고 로그인 화면으로 보낸다", async () => {
   const fake = resetFakeSupabase({ session: createFakeSession() });
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   await waitFor(() => {
     expect(screen.getByLabelText("Home placeholder")).toBeOnTheScreen();

@@ -1,7 +1,7 @@
 import { Input } from "heroui-native/input";
 import { Label } from "heroui-native/label";
 import { TextField } from "heroui-native/text-field";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { View } from "react-native";
 
 import { useNicknameStep } from "@/features/auth/state/use-nickname-step";
@@ -24,7 +24,7 @@ import { Button } from "@/shared/ui/button";
  */
 export function NicknameScreen({ onNext }: { onNext: () => void }) {
   const form = useNicknameStep(onNext);
-  const inputRef = useFocusOnArrival<TextInput>();
+  const inputRef = useFocusOnArrival<TextInputInstance>();
 
   return (
     <AuthLayout

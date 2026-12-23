@@ -3,7 +3,7 @@ import { Label } from "heroui-native/label";
 import { Spinner } from "heroui-native/spinner";
 import { TextField } from "heroui-native/text-field";
 import { useCallback } from "react";
-import type { TextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 import { Pressable, Text, View } from "react-native";
 
 import { useUsernameStep } from "@/features/auth/state/use-username-step";
@@ -25,7 +25,7 @@ import { Button } from "@/shared/ui/button";
  */
 export function UsernameScreen() {
   const form = useUsernameStep();
-  const inputRef = useFocusOnArrival<TextInput>();
+  const inputRef = useFocusOnArrival<TextInputInstance>();
 
   return (
     <AuthLayout

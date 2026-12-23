@@ -35,7 +35,7 @@ Expo 화면이나 상호작용을 만들 때 골라 볼 수 있는 공개 구현
 ## SchroederNathan/clarity
 
 - 무엇: 문장을 소리 내어 읽으면 실시간 피드백과 점수를 주는 말하기 연습 앱이다.
-  우리와 같은 Expo SDK 57과 React Native 0.86을 사용한다.
+  Expo SDK 57과 React Native 0.86을 사용한다. 우리 앱은 Expo SDK 58이다.
 - 고정 사본: [5bbb881](https://github.com/SchroederNathan/clarity/tree/5bbb881b99c438f9b82998da5b7dbccfc48c074e),
   2026-08-18 검토.
 - 이럴 때 본다: 화면 구성, 결과 표현, 애니메이션 마감의 실제 예가 필요할 때

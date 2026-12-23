@@ -35,8 +35,7 @@ jest.mock("@/screens/home/home-screen", () => {
 });
 
 test("root provider tree가 화면에 query client를 제공한다", async () => {
-  const router = renderRouter("./app", { initialUrl: "/" });
-  await router;
+  await renderRouter("./app", { initialUrl: "/" });
 
   // Opening the app waits for the session and then the profile, so the first
   // frame is deliberately neither screen.

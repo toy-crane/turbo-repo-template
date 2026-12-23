@@ -487,7 +487,7 @@ bun run auth:otp -- --email <주소>
 
 ## 모바일 개발
 
-Expo SDK 57 앱은 `apps/mobile`에 있습니다.
+Expo SDK 58 앱은 `apps/mobile`에 있습니다.
 iOS와 Android 모두 앱 전용 Development Build를 사용합니다.
 
 개발은 저장소 루트의 개발 세션 명령 하나로 시작합니다.

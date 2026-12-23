@@ -56,9 +56,7 @@ function startOnboarding(options: FakeSupabaseOptions = {}) {
 }
 
 async function openApp() {
-  const router = renderRouter("./app", { initialUrl: "/" });
-
-  await router;
+  const router = await renderRouter("./app", { initialUrl: "/" });
 
   return router;
 }

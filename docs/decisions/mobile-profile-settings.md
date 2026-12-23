@@ -51,3 +51,4 @@
 - Android와 iOS Development Build에서 사진 유무, Light와 Dark 모드, 큰 글자, 전체 행 누르기와 설정 닫기를 확인했다. Android에서는 Material 3, iOS에서는 기존 SwiftUI 설정 표현이 유지됐다.
 - Android의 `FieldGroup.Section`은 자식을 Material 3 `ListItem`으로 감싼다. 그 안에서 `ListItem`을 다시 쓰거나 행이 아닌 내용을 일반 자식으로 넣으면 카드가 한 겹 더 그려진다. 2026-08-16 에뮬레이터에서 두 경우를 모두 확인했다. 계정 삭제 행에서는 진행 중에 라벨 둘레로 흰 사각형이 생겼고, 프로필 화면에서는 사진 뒤에 카드가 깔렸다.
 - 같은 날 Android 프로필 화면에서 위쪽 여백 없이 `FieldGroup`을 그리자 프로필 사진이 앱 바와 겹쳤다. 설정 화면은 처음부터 헤더 높이를 여백으로 주고 있었다.
+- `RNHostView`로 넣은 프로필 영역은 `matchContents={{ vertical: true }}`로 높이만 내용에 맞춘다. Expo SDK 58의 Android에서 `matchContents`만 쓰면 너비도 내용에 맞아 사진과 이름이 왼쪽으로 쏠린다. 2026-12-23 에뮬레이터에서 두 경우를 모두 확인했다.

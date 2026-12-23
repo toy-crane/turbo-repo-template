@@ -69,7 +69,7 @@ export function SettingsScreen({
       >
         <FieldGroup.Section>
           <FieldGroup.SectionHeader>
-            <RNHostView matchContents>
+            <RNHostView matchContents={{ vertical: true }}>
               <SettingsProfileHero
                 avatarUrl={readProfileAvatarUrl(profile)}
                 displayName={profile?.displayName ?? null}
