@@ -1,15 +1,19 @@
+import { captureException } from "@sentry/cloudflare";
+
 /**
- * The only way this server writes a failure down.
+ * The only way this server writes a failure down: in its own log and in Sentry.
  *
- * Name and message, never the error object. An AI SDK call error carries the
- * request it sent as its own property, so printing the object would copy the
- * person's whole conversation into the server log.
+ * The log gets the name and message, never the error object. An AI SDK call
+ * error carries the request it sent as its own property, so printing the object
+ * would copy the person's whole conversation into the server log. Sentry reads
+ * only the name, message and stack of an error, so it can take the object.
  */
 export function logRequestFailure(
   method: string,
   path: string,
   error: unknown
 ): void {
+  captureException(error);
   console.error(
     "Request failed on",
     method,

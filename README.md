@@ -49,6 +49,7 @@ bun run setup --project-slug aurora-notes --display-name "Aurora Notes" --mobile
 
 | 필요한 시점 | 먼저 추가할 것 |
 | --- | --- |
+| 앱과 서버 실행 | Sentry, PostHog, OneSignal 연결 값([운영 도구 준비](#처음-실행할-때-운영-도구-준비)) |
 | 로컬 이메일 로그인 개발 | `bun run setup`, 로컬 Supabase URL과 publishable key |
 | 원격 Supabase 사용 | 새 Supabase 프로젝트, 프로젝트 URL과 publishable key |
 | Google 로그인 검증 | Google Cloud 프로젝트, Web·iOS·Android OAuth 클라이언트, Supabase Google Provider(로컬 또는 원격) |
@@ -289,6 +290,42 @@ Expo Go와 Metro 재시작만으로는 Google 네이티브 로그인을 검증�
 - `apps/mobile/.env.local`에는 공개 값만 있다.
 - Web client secret, SMTP password, Supabase secret key와 `service_role`은 Git과 앱 번들에 없다.
 - 원격 이메일 템플릿에는 링크 대신 `{{ .Token }}`이 있다.
+
+## 처음 실행할 때: 운영 도구 준비
+
+Sentry, PostHog, OneSignal의 연결 값은 필수입니다. 하나라도 없으면 앱이 빌드되지 않고 서버가 모든 요청에 실패로 답합니다.
+세 서비스 모두 무료로 시작할 수 있습니다.
+
+| 서비스 | 만들 것 | 넣을 곳 |
+| --- | --- | --- |
+| [Sentry](https://sentry.io) | React Native 프로젝트와 Cloudflare Workers 프로젝트 | 앱은 `EXPO_PUBLIC_SENTRY_DSN`, 서버는 `SENTRY_DSN` |
+| [PostHog](https://posthog.com) | 프로젝트 하나 | 앱은 `EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN`과 `EXPO_PUBLIC_POSTHOG_HOST`, 서버는 `POSTHOG_PROJECT_TOKEN`과 `POSTHOG_HOST` |
+| [OneSignal](https://onesignal.com) | 앱 하나 | 앱의 `EXPO_PUBLIC_ONESIGNAL_APP_ID` |
+
+PostHog 주소는 프로젝트 지역에 따라 `https://us.i.posthog.com`이나 `https://eu.i.posthog.com`입니다.
+개발 중에 생긴 기록은 `environment`가 `development`입니다. 대시보드에서는 `production`만 골라 보세요.
+
+값만 넣으면 앱과 서버가 실행됩니다. 다음 작업은 필요한 때에 합니다.
+
+- **실제 기기에서 알림 받기**: OneSignal의 **Settings > Push & in-app setup**에서 iOS에는 Apple Push 키(`.p8`)를, Android에는 Firebase 서비스 계정 키를 등록합니다. iOS는 Apple Developer에서 App ID에 Push Notifications와 App Groups도 켭니다. 앱에서는 설정의 `알림`을 켜야 받습니다.
+- **TestFlight와 App Store용 iOS 빌드**: `apps/mobile/app.json`에서 `onesignal-expo-plugin`의 `mode`를 `production`으로 바꿉니다.
+- **Release 빌드**: Sentry가 원래 코드 위치를 보여 주도록 빌드가 소스맵을 올립니다. `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`을 빌드하는 곳의 환경 변수로 넣으세요. 올리지 않으려면 `SENTRY_DISABLE_AUTO_UPLOAD=true`를 넣습니다. 토큰은 비밀 값이므로 `EXPO_PUBLIC_` 이름으로 만들거나 Git에 넣지 않습니다.
+
+무엇을 보내고 무엇을 보내지 않는지는 [오류와 사용 기록](docs/decisions/observability.md)과 [푸시 알림](docs/decisions/push-notifications.md)이 정합니다.
+
+## 오래된 앱 막기
+
+더는 지원하지 않는 버전을 쓰는 사람에게 업데이트 화면만 보여 줄 수 있습니다.
+Supabase Dashboard의 Table Editor에서 `minimum_app_versions`에 행을 넣습니다.
+
+| 열 | 값 |
+| --- | --- |
+| `platform` | `ios` 또는 `android` |
+| `version` | 계속 쓸 수 있는 가장 낮은 버전. `1.4.0`처럼 숫자 세 개로 적습니다. |
+| `store_url` | 스토어의 앱 주소. `https://`로 시작합니다. |
+
+**새 버전을 스토어에서 받을 수 있게 된 뒤에 넣으세요.** 먼저 넣으면 사람들이 받을 수 없는 업데이트를 기다리게 됩니다.
+앱을 다시 켜거나 다른 앱에서 돌아오면 적용됩니다. 행을 지우면 풀립니다.
 
 ## 로컬 이메일 로그인 확인
 
@@ -594,6 +631,9 @@ bun run agent-device:doctor
    SUPABASE_URL=http://127.0.0.1:54321
    SUPABASE_JWKS_URL=http://localhost:54321/auth/v1/.well-known/jwks.json
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   SENTRY_DSN=<Sentry DSN>
+   POSTHOG_PROJECT_TOKEN=<PostHog 프로젝트 토큰>
+   POSTHOG_HOST=https://us.i.posthog.com
    ```
 
 2. 서버를 실행합니다. 3900 포트로 뜹니다.
@@ -634,6 +674,8 @@ Worker 이름은 루트 `package.json`의 `name` 뒤에 `-api`를 붙인 값입�
    ```bash
    bun run --cwd apps/api deploy --secrets-file .env.production.local
    ```
+
+4. `/health`가 `{"status":"ok"}`로 답하는지 확인합니다. Sentry나 PostHog 값이 빠졌으면 실패로 답하고, 빠진 이름이 Worker 로그에 남습니다.
 
 그다음부터는 `bun run --cwd apps/api deploy`만 실행합니다. `--dry-run`을 붙이면 배포하지 않고 빌드와 설정만 확인합니다.
 

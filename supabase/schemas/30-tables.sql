@@ -119,3 +119,34 @@ comment on table public.retired_usernames is
 -- account hold", so the index follows the question rather than the owner.
 create index retired_usernames_protected_until_idx
   on public.retired_usernames (protected_until);
+
+-- The oldest app version that may still run, one row per platform. No row means
+-- every version may, so lifting the block is deleting the row and nothing has to
+-- be filled in before the first release.
+--
+-- An operator edits this in the Dashboard. The checks are there for that hand:
+-- a version the app cannot compare or a link it cannot open would either block
+-- nobody or leave people on a screen with no way out.
+create table public.minimum_app_versions (
+  platform text primary key,
+  version text not null,
+  store_url text not null,
+  constraint minimum_app_versions_platform_known check (
+    platform in ('ios', 'android')
+  ),
+  constraint minimum_app_versions_version_usable check (
+    version ~ '^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$'
+  ),
+  constraint minimum_app_versions_store_url_usable check (
+    store_url ~ '^https://[^\s/]+'
+  )
+);
+
+comment on table public.minimum_app_versions is
+  'Oldest app version that may still run. Delete a platform''s row to lift its block.';
+
+comment on column public.minimum_app_versions.version is
+  'Installed versions below this see only the update screen. Three numbers, such as 1.4.0.';
+
+comment on column public.minimum_app_versions.store_url is
+  'Where the update button leads. Must be reachable before the row is saved.';

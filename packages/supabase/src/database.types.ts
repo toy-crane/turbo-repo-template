@@ -34,6 +34,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      minimum_app_versions: {
+        Row: {
+          platform: string
+          store_url: string
+          version: string
+        }
+        Insert: {
+          platform: string
+          store_url: string
+          version: string
+        }
+        Update: {
+          platform?: string
+          store_url?: string
+          version?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_deletion_started_at: string | null

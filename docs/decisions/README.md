@@ -23,6 +23,7 @@
 
 ## 서버
 
+- [오류와 사용 기록](observability.md) — Sentry나 PostHog에 무엇을 보낼지, 사람을 어떻게 구분할지 또는 연결 값의 필수 여부를 바꿀 때 읽는다. 앱과 서버에 함께 적용한다.
 - [AI 서버 경계](ai-server-boundary.md) — AI API의 런타임, 배포 위치, 호출 주체 또는 인증 요구를 변경할 때 읽는다.
 - [Hono 코드 구조](hono-code-architecture.md) — Hono 기능 경계, 라우트 조립, 요청 검증, 앱과의 RPC 타입 또는 테스트 환경을 변경할 때 읽는다.
 - [AI 채팅 프로토콜](ai-chat-protocol.md) — AI 요청 경로, 스트리밍 응답 형식, 모바일 채팅 상태 또는 AI SDK UI message 사용 방식을 변경할 때 읽는다.
@@ -71,3 +72,5 @@
 - [모바일 AI 채팅 표현](mobile-ai-chat-rendering.md) — 모바일 AI 채팅의 Liquid Glass 입력창, 스트리밍 Markdown, 메시지 진입 또는 답변 대기 표시를 만들거나 바꿀 때 읽는다.
 - [모바일 채팅 메시지 동작](mobile-chat-message-actions.md) — 채팅 메시지의 복사, 수정, 다시 받기, 중지 또는 실패 뒤 다시 시도를 만들거나 바꿀 때 읽는다.
 - [모바일 채팅 스크롤](mobile-chat-scrolling.md) — 모바일 채팅의 질문 배치, 스트리밍 자동 추적, 읽던 위치 또는 최신 메시지 이동을 변경할 때 읽는다.
+- [푸시 알림](push-notifications.md) — 알림 권한을 묻는 시점, 설정의 알림 스위치, OneSignal 계정 연결 또는 알림을 보내는 코드를 바꿀 때 읽는다.
+- [강제 업데이트](required-app-update.md) — 최소 지원 버전을 저장하는 곳, 확인 시점 또는 업데이트 화면을 바꿀 때 읽는다.

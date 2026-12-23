@@ -1,4 +1,4 @@
-import { beforeEach, expect, jest, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -10,7 +10,8 @@ import {
 import Constants from "expo-constants";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { PropsWithChildren } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, Alert, Linking, Platform } from "react-native";
+import { OneSignal } from "react-native-onesignal";
 
 import { useAuthSession } from "@/features/auth/state/auth-session";
 import {
@@ -135,10 +136,12 @@ jest.mock("@expo/ui", () => {
     Spacer: Container,
     Switch: ({
       label,
+      onValueChange,
       testID,
       value,
     }: {
       label?: string;
+      onValueChange?: (value: boolean) => void;
       testID: string;
       value: boolean;
     }) =>
@@ -149,6 +152,7 @@ jest.mock("@expo/ui", () => {
         React.createElement(Pressable, {
           accessibilityRole: "switch",
           accessibilityState: { checked: value },
+          onPress: () => onValueChange?.(!value),
           testID,
         })
       ),
@@ -397,4 +401,105 @@ test("Android 설정 스위치가 기본 label 행으로 각 항목을 한 번 �
   } finally {
     platform.restore();
   }
+});
+
+describe("알림 스위치", () => {
+  const { pushSubscription } = OneSignal.User;
+  const mockOptedIn = jest.mocked(pushSubscription.getOptedInAsync);
+  const mockPermission = jest.mocked(OneSignal.Notifications.requestPermission);
+
+  beforeEach(() => {
+    jest.mocked(pushSubscription.optIn).mockClear();
+    jest.mocked(pushSubscription.optOut).mockClear();
+    mockOptedIn.mockResolvedValue(false);
+    mockPermission.mockClear().mockResolvedValue(true);
+  });
+
+  async function pressSwitch() {
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("notifications-switch"));
+      await Promise.resolve();
+    });
+  }
+
+  function expectSwitch(checked: boolean) {
+    return waitFor(() =>
+      expect(
+        screen.getByTestId("notifications-switch").props.accessibilityState
+      ).toEqual({ checked })
+    );
+  }
+
+  test("화면을 여는 것만으로 권한을 묻지 않는다", async () => {
+    await renderSettings();
+
+    await expectSwitch(false);
+    expect(mockPermission).not.toHaveBeenCalled();
+  });
+
+  test("켜면 권한을 묻고, 허용하면 알림을 받는다", async () => {
+    await renderSettings();
+    await expectSwitch(false);
+    mockOptedIn.mockResolvedValue(true);
+
+    await pressSwitch();
+
+    await expectSwitch(true);
+    expect(mockPermission).toHaveBeenCalledTimes(1);
+    expect(pushSubscription.optIn).toHaveBeenCalledTimes(1);
+  });
+
+  test("권한을 거절하면 스위치가 꺼진 상태로 돌아간다", async () => {
+    const alert = jest
+      .spyOn(Alert, "alert")
+      .mockImplementation(() => undefined);
+    await renderSettings();
+    await expectSwitch(false);
+    mockPermission.mockResolvedValue(false);
+
+    await pressSwitch();
+
+    await expectSwitch(false);
+    expect(pushSubscription.optIn).not.toHaveBeenCalled();
+    expect(alert).not.toHaveBeenCalled();
+    alert.mockRestore();
+  });
+
+  test("예전에 거절했으면 기기 설정으로 가는 길을 보여 준다", async () => {
+    const alert = jest
+      .spyOn(Alert, "alert")
+      .mockImplementation(() => undefined);
+    const openSettings = jest
+      .spyOn(Linking, "openSettings")
+      .mockResolvedValue(undefined);
+    jest
+      .mocked(OneSignal.Notifications.canRequestPermission)
+      .mockResolvedValueOnce(false);
+    mockPermission.mockResolvedValue(false);
+    await renderSettings();
+    await expectSwitch(false);
+
+    await pressSwitch();
+    await expectSwitch(false);
+
+    const [title, , buttons] = alert.mock.calls[0] ?? [];
+    expect(title).toBe("알림이 꺼져 있어요");
+    buttons?.find(({ text }) => text === "설정 열기")?.onPress?.();
+    expect(openSettings).toHaveBeenCalledTimes(1);
+    alert.mockRestore();
+    openSettings.mockRestore();
+  });
+
+  test("끄면 기기 권한은 그대로 두고 알림만 멈춘다", async () => {
+    mockOptedIn.mockResolvedValue(true);
+    await renderSettings();
+    await expectSwitch(true);
+    mockOptedIn.mockResolvedValue(false);
+
+    await pressSwitch();
+
+    await expectSwitch(false);
+    expect(pushSubscription.optOut).toHaveBeenCalledTimes(1);
+    expect(mockPermission).not.toHaveBeenCalled();
+  });
 });

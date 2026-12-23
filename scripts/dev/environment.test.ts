@@ -15,6 +15,10 @@ const FILE_VALUES = {
   EXPO_PUBLIC_API_URL: "http://127.0.0.1:3900",
   EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: "123-ios.apps.googleusercontent.com",
   EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: "123-web.apps.googleusercontent.com",
+  EXPO_PUBLIC_ONESIGNAL_APP_ID: "00000000-0000-4000-8000-000000000000",
+  EXPO_PUBLIC_POSTHOG_HOST: "https://posthog.example.com",
+  EXPO_PUBLIC_POSTHOG_PROJECT_TOKEN: "phc_test_only",
+  EXPO_PUBLIC_SENTRY_DSN: "https://public@sentry.example.com/1",
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
   EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
 };

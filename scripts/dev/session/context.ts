@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { readTelemetryEnv } from "../../../apps/api/src/shared/telemetry-env";
 import { type GitContext, readGitContext } from "../adapters/git";
 import { type MobileProject, readMobileProject } from "../adapters/project";
 import { isSupabaseRunning, readSupabaseApiPort } from "../adapters/supabase";
@@ -43,13 +44,30 @@ export async function createSessionContext(
 export function readMobileEnvFile(
   context: SessionContext
 ): Record<string, string> {
-  const file = join(context.mobileDirectory, ".env.local");
+  return readEnvFile(context.mobileDirectory, "apps/mobile");
+}
+
+/**
+ * Fails with the missing names instead of a server that answers nothing. The
+ * server with fixed answers reports nowhere, so it needs none of them.
+ */
+export function requireApiEnvironment(
+  context: SessionContext,
+  fixedAi: boolean
+): void {
+  if (!fixedAi) {
+    readTelemetryEnv(readEnvFile(context.apiDirectory, "apps/api"));
+  }
+}
+
+function readEnvFile(directory: string, name: string): Record<string, string> {
+  const file = join(directory, ".env.local");
 
   try {
     return parseEnvFile(readFileSync(file, "utf8"));
   } catch (error) {
     throw new Error(
-      `${file}을 읽지 못했습니다. apps/mobile/.env.example을 보고 값을 채워 주세요.`,
+      `${file}을 읽지 못했습니다. ${name}/.env.example을 보고 값을 채워 주세요.`,
       { cause: error }
     );
   }
