@@ -1,5 +1,7 @@
 import type { OpenAILanguageModelResponsesOptions } from "@ai-sdk/openai";
 import { zValidator } from "@hono/zod-validator";
+import { setUser } from "@sentry/cloudflare";
+import type { SupabaseContext } from "@supabase/server";
 import { withSupabase } from "@supabase/server/adapters/hono";
 import {
   convertToModelMessages,
@@ -9,7 +11,9 @@ import {
   toUIMessageStream,
 } from "ai";
 import { Hono, type MiddlewareHandler } from "hono";
+import { createMiddleware } from "hono/factory";
 
+import type { RecordAiUsage } from "../../shared/ai-usage";
 import { logRequestAbort, logRequestFailure } from "../../shared/request-log";
 import { resolveModel } from "./config";
 import { chatRequestSchema } from "./request";
@@ -25,6 +29,11 @@ export interface AiChatDependencies {
    * request. Tests set it so that they never reach OpenAI.
    */
   model?: LanguageModel;
+  /**
+   * Reports each finished answer. Only the deployed entry sets it, so the
+   * fixed answers of journey tests are not counted as usage.
+   */
+  recordAiUsage?: RecordAiUsage;
 }
 
 export function createAiChatRoutes(dependencies: AiChatDependencies = {}) {
@@ -49,15 +58,20 @@ export function createAiChatRoutes(dependencies: AiChatDependencies = {}) {
       env: { secretKeys: { default: "unused-ai-chat-never-calls-admin" } },
     });
 
-  const requireCurrentUser: MiddlewareHandler = async (c, next) => {
+  const requireCurrentUser = createMiddleware<{
+    Variables: { supabaseContext: SupabaseContext; userId: string };
+  }>(async (c, next) => {
     const { data, error } = await c.var.supabaseContext.supabase.auth.getUser();
 
     if (error || !data.user) {
       return c.json({ error: "Unauthorized." }, 401);
     }
 
+    c.set("userId", data.user.id);
+    setUser({ id: data.user.id });
+
     await next();
-  };
+  });
 
   return new Hono().post(
     "/",
@@ -83,10 +97,23 @@ export function createAiChatRoutes(dependencies: AiChatDependencies = {}) {
         logRequestAbort(c.req.method, c.req.path);
       });
 
+      const startedAt = Date.now();
+
       const result = streamText({
         abortSignal: signal,
         messages: await convertToModelMessages(messages),
         model: dependencies.model ?? resolveModel(),
+        onEnd: ({ model, totalUsage }) => {
+          dependencies.recordAiUsage?.(c, {
+            feature: "chat",
+            inputTokens: totalUsage.inputTokens,
+            latencySeconds: (Date.now() - startedAt) / 1000,
+            model: model.modelId,
+            outputTokens: totalUsage.outputTokens,
+            provider: model.provider,
+            userId: c.var.userId,
+          });
+        },
         // A provider failure after the response has started does not throw, so
         // `app.onError` never sees it. Without this the AI SDK's own default
         // runs `console.error(error)` on an error whose properties carry the

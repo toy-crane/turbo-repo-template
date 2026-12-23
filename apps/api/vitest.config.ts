@@ -10,6 +10,9 @@ export default defineConfig({
         bindings: {
           OPENAI_API_KEY: "test-openai-key",
           OPENAI_MODEL: "test-model",
+          POSTHOG_HOST: "https://posthog.test",
+          POSTHOG_PROJECT_TOKEN: "test-posthog-token",
+          SENTRY_DSN: "https://public@sentry.test/1",
           SUPABASE_JWKS_URL: "https://supabase.test/jwks.json",
           SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
           SUPABASE_URL: "https://supabase.test",

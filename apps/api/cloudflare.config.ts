@@ -17,6 +17,13 @@ export default defineConfig(({ mode }) => ({
     env: {
       OPENAI_API_KEY: bindings.secret(),
       OPENAI_MODEL: bindings.text("gpt-6-luna"),
+      POSTHOG_HOST: bindings.secret(),
+      POSTHOG_PROJECT_TOKEN: bindings.secret(),
+      SENTRY_DSN: bindings.secret(),
+      // Sentry reads this name itself.
+      SENTRY_ENVIRONMENT: bindings.text(
+        mode === "production" ? "production" : "development"
+      ),
       // Public values, but every project and environment has its own.
       SUPABASE_JWKS_URL: bindings.secret(),
       SUPABASE_PUBLISHABLE_KEY: bindings.secret(),

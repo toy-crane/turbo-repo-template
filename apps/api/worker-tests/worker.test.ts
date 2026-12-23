@@ -13,6 +13,9 @@ const USER_ID = "5f0c1c1e-0000-4000-8000-000000000001";
 let publicJwk: object;
 let accessToken: string;
 let openaiRequests: { authorization: string | null; body: unknown }[];
+/** Everything sent to PostHog and Sentry, as the text that left the Worker. */
+let posthogRequests: string[];
+let sentryRequests: string[];
 
 const OPENAI_EVENTS = [
   {
@@ -40,7 +43,30 @@ const OPENAI_EVENTS = [
   },
 ];
 
+function readText(request: Request): Promise<string> {
+  const { body } = request;
+  const isCompressed = request.headers.get("content-encoding") === "gzip";
+
+  return body && isCompressed
+    ? new Response(body.pipeThrough(new DecompressionStream("gzip"))).text()
+    : request.text();
+}
+
 async function answer(request: Request): Promise<Response> {
+  const { origin } = new URL(request.url);
+
+  if (origin === "https://posthog.test") {
+    posthogRequests.push(await readText(request));
+
+    return Response.json({ status: 1 });
+  }
+
+  if (origin === "https://sentry.test") {
+    sentryRequests.push(await readText(request));
+
+    return Response.json({});
+  }
+
   switch (request.url) {
     case "https://supabase.test/jwks.json":
       return Response.json({ keys: [publicJwk] });
@@ -97,6 +123,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   openaiRequests = [];
+  posthogRequests = [];
+  sentryRequests = [];
   vi.spyOn(globalThis, "fetch").mockImplementation((input, init) =>
     answer(new Request(input, init))
   );
@@ -132,6 +160,53 @@ test("streams OpenAI's answer to a signed-in person", async () => {
     model: "test-model",
     store: false,
   });
+});
+
+test("records who used how much AI, without the conversation", async () => {
+  await (await sendQuestion(accessToken)).text();
+
+  await vi.waitFor(() => expect(posthogRequests).toHaveLength(1));
+
+  const [sent = ""] = posthogRequests;
+
+  expect(sent).toContain("$ai_generation");
+  expect(sent).toContain('"$ai_model":"test-model"');
+  expect(sent).toContain('"$ai_output_tokens":1');
+  expect(sent).toContain(USER_ID);
+  expect(sent).not.toContain("안녕");
+  expect(sentryRequests).toHaveLength(0);
+});
+
+test("reports a failed answer to Sentry, without the conversation", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.mocked(globalThis.fetch).mockImplementation((input, init) => {
+    const request = new Request(input, init);
+
+    return request.url.startsWith("https://api.openai.com/")
+      ? Promise.resolve(
+          Response.json({ error: { message: "bad key" } }, { status: 401 })
+        )
+      : answer(request);
+  });
+
+  await (await sendQuestion(accessToken)).text();
+
+  await vi.waitFor(() => expect(sentryRequests).toHaveLength(1));
+
+  const [sent = ""] = sentryRequests;
+
+  expect(sent).toContain("bad key");
+  expect(sent).toContain(USER_ID);
+  expect(sent).not.toContain("안녕");
+  expect(sent).not.toContain(accessToken);
+  expect(posthogRequests).toHaveLength(0);
+});
+
+test("does not report a rejected sign-in to Sentry", async () => {
+  await sendQuestion();
+  await sendQuestion("not-a-token");
+
+  expect(sentryRequests).toHaveLength(0);
 });
 
 test("stops the OpenAI call and logs when the app hangs up", async () => {
