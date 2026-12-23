@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, sep } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { run } from "./command";
 
@@ -138,12 +139,6 @@ export async function isOwnedByWorktree(
  */
 export function isInside(path: string, parent: string): boolean {
   return path === parent || path.startsWith(`${parent}${sep}`);
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 function signalGroup(pid: number, signal: NodeJS.Signals): void {

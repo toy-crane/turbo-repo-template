@@ -5,7 +5,6 @@ import {
   extractOtpCode,
   type MailpitSummary,
   parseOtpArgs,
-  readEnvValue,
   selectFreshMessage,
 } from "./read-local-email-otp";
 
@@ -102,24 +101,6 @@ describe("assertLocalSupabaseUrl", () => {
 
   test("URL이 아니면 거절한다", () => {
     expect(() => assertLocalSupabaseUrl("54321")).toThrow(notAUrlMessage);
-  });
-});
-
-describe("readEnvValue", () => {
-  test("주석과 다른 변수를 건너뛰고 값을 읽는다", () => {
-    const contents = [
-      "# 주석",
-      "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_x",
-      'EXPO_PUBLIC_SUPABASE_URL="http://127.0.0.1:54321"',
-    ].join("\n");
-
-    expect(readEnvValue(contents, "EXPO_PUBLIC_SUPABASE_URL")).toBe(
-      "http://127.0.0.1:54321"
-    );
-  });
-
-  test("없는 변수는 undefined를 준다", () => {
-    expect(readEnvValue("A=1", "B")).toBeUndefined();
   });
 });
 

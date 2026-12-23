@@ -1,13 +1,8 @@
 import { closeSync, openSync, readSync, statSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const POLL_INTERVAL_MS = 250;
 const REQUEST_TIMEOUT_MS = 2000;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 export interface WaitForHttpInput {
   /** Called with the body; lets a caller insist on more than a 200. */

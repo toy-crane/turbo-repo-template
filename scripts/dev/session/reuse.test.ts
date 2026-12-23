@@ -1,11 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import type { WorktreeRecord } from "../state";
-import {
-  platformsAfterMultiStart,
-  sessionReuseReason,
-  startPlan,
-} from "./reuse";
+import { platformsAfterMultiStart, sessionReuseReason } from "./reuse";
 
 function runningRecord(
   overrides: Partial<WorktreeRecord> = {}
@@ -89,26 +85,6 @@ describe("sessionReuseReason", () => {
         true
       )
     ).toBe("not-running");
-  });
-});
-
-describe("startPlan", () => {
-  test("붙어 있는 플랫폼을 다시 실행하면 앱만 다시 연다", () => {
-    expect(
-      startPlan({ attached: ["ios"], platform: "ios", running: true })
-    ).toBe("relaunch");
-  });
-
-  test("새 플랫폼은 실행 중인 세션에 더해진다", () => {
-    expect(
-      startPlan({ attached: ["ios"], platform: "android", running: true })
-    ).toBe("join");
-  });
-
-  test("프로세스를 다시 시작해야 하면 restart다", () => {
-    expect(
-      startPlan({ attached: ["ios"], platform: "android", running: false })
-    ).toBe("restart");
   });
 });
 

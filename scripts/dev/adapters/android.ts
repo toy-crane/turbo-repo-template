@@ -7,6 +7,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { run, runOrThrow } from "./command";
 import { isPortFree, spawnSession } from "./processes";
@@ -202,12 +203,6 @@ export async function findSerialForAvd(
       return serial;
     }
   }
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 export interface StartEmulatorInput {

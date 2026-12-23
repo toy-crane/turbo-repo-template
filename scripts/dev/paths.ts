@@ -54,7 +54,7 @@ export function worktreeKey(worktreePath: string): string {
 
 export interface RepositoryPaths {
   buildRoot: string;
-  lockDirectory: string;
+  lockFile: string;
   root: string;
   statePath: string;
   worktreeRoot: string;
@@ -72,7 +72,7 @@ export function repositoryPaths(
 
   return {
     buildRoot: join(root, "builds"),
-    lockDirectory: join(root, "state.lock"),
+    lockFile: join(root, "lock.sqlite"),
     root,
     statePath: join(root, "state.json"),
     worktreeRoot: join(root, "worktrees"),
