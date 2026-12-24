@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { run, runOrThrow } from "./command";
-import { javaEnv } from "./java";
+import { HOMEBREW_JAVA_17, javaEnv } from "./java";
 import { isPortFree, spawnSession } from "./processes";
 
 /** The spec fixes the default configuration. */
@@ -92,7 +92,7 @@ export function androidEnv(
 ): Record<string, string> {
   return {
     ...base,
-    ...javaEnv(base),
+    ...javaEnv(base, [HOMEBREW_JAVA_17]),
     ANDROID_HOME: sdk.root,
     ANDROID_SDK_ROOT: sdk.root,
   };

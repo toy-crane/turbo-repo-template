@@ -3,7 +3,11 @@ import { env } from "node:process";
 
 import { which } from "bun";
 
-import { javaEnv } from "../dev/adapters/java";
+import {
+  HOMEBREW_JAVA_17,
+  HOMEBREW_JAVA_NEWEST,
+  javaEnv,
+} from "../dev/adapters/java";
 
 export function requireMaestro(): void {
   if (which("maestro")) {
@@ -37,7 +41,7 @@ export function runMaestro({ device, file, variables }: MaestroRun): boolean {
     {
       env: {
         ...env,
-        ...javaEnv(env),
+        ...javaEnv(env, [HOMEBREW_JAVA_17, HOMEBREW_JAVA_NEWEST]),
         MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true",
         MAESTRO_CLI_NO_ANALYTICS: "1",
       },
