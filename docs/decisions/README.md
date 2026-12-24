@@ -19,6 +19,7 @@
 - [커밋과 푸시 전 검사](git-hooks.md) — lefthook이 실행하는 검사의 범위나 시점을 바꿀 때 읽는다.
 - [PR 자동 검사](ci-pull-request-checks.md) — CI가 PR에서 실행하는 검사, 실행 조건 또는 권한을 바꿀 때 읽는다.
 - [CI 코드 리뷰](ci-code-review.md) — CI에서 PR 자동 코드 리뷰를 켜거나, 리뷰 도구와 권한을 손대려 할 때 읽는다.
+- [Claude 병합](claude-merges.md) — Claude가 PR을 직접 병합하는 조건, 사람에게 넘기는 기준 또는 템플릿 저장소의 예외를 바꿀 때 읽는다. 사람이 병합할 변경의 목록은 [`SECURITY.md`](../../SECURITY.md)에 있다.
 - [검토 에이전트 실행 경계](reviewer-agent-execution-boundaries.md) — Claude Code와 Codex의 전용 검토 agent, 공용 검토 계약, 읽기 전용 권한 또는 실행 맥락을 추가하거나 바꿀 때 읽는다.
 - [Expo 참조 저장소 색인](expo-reference-repo-index.md) — 참조 저장소를 추가하거나 색인의 역할, 항목 형식, 커밋 고정 방식을 바꿀 때 읽는다.
 

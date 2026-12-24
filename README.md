@@ -43,6 +43,9 @@ bun run setup --project-slug aurora-notes --display-name "Aurora Notes" --mobile
 드물게 다른 앱과 겹치면 `supabase/config.toml`의 포트를 직접 바꾸세요. 명령들은 모두 이 파일에서 포트를 읽습니다.
 **이 문서에 나오는 `54321`과 `54324`는 템플릿의 포트입니다.** 새 앱의 주소는 `bun run db:status`에서 확인하세요.
 
+이 템플릿으로 만든 앱에서는 Claude가 자기 PR을 직접 병합합니다. 직접 보고 병합할 변경은 [SECURITY.md](SECURITY.md)에서 확인하고, 앱에 맞지 않으면 고치세요.
+병합 조건은 [Claude 병합](docs/decisions/claude-merges.md)에 있습니다.
+
 ## 첫날: 앱을 켜고 동작을 확인하기
 
 로그인부터 첫 AI 답변까지 확인하는 순서입니다. Docker, Xcode나 Android Studio, [Maestro](#여정-테스트)가 필요합니다.
