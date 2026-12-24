@@ -75,24 +75,27 @@ export async function findBrokenFunctions(
   ) as { functions?: Record<string, unknown> };
   const names = Object.keys(functions);
   // A preflight starts the function without running what it does.
-  const starts = await Promise.all(
-    names.map((name) => canStartFunction(name, apiPort))
+  const failed = await Promise.all(
+    names.map((name) => failsToBoot(name, apiPort))
   );
 
-  return names.filter((_, index) => !starts[index]);
+  return names.filter((_, index) => failed[index]);
 }
 
-async function canStartFunction(
-  name: string,
-  apiPort: number
-): Promise<boolean> {
+/**
+ * Only the runtime's own boot error counts. A function may turn a preflight
+ * down or take long on its first start, and neither means it is broken.
+ */
+async function failsToBoot(name: string, apiPort: number): Promise<boolean> {
   try {
     const response = await fetch(
       `http://127.0.0.1:${apiPort}/functions/v1/${name}`,
       { method: "OPTIONS", signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) }
     );
 
-    return response.ok;
+    return (
+      response.status === 503 && (await response.text()).includes("BOOT_ERROR")
+    );
   } catch {
     return false;
   }

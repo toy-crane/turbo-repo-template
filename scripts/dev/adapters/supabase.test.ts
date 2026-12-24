@@ -43,17 +43,19 @@ test("포트가 없으면 다른 앱의 스택으로 짐작하지 않고 멈춘�
 
 test("설정에 있는 함수 가운데 시작하지 못하는 것만 찾는다", async () => {
   const stack = serve({
-    fetch: ({ method, url }) =>
-      method === "OPTIONS" && url.endsWith("/functions/v1/works")
-        ? new Response(null, { status: 204 })
-        : Response.json({ code: "BOOT_ERROR" }, { status: 503 }),
+    fetch: ({ url }) =>
+      url.endsWith("/functions/v1/gone")
+        ? Response.json({ code: "BOOT_ERROR" }, { status: 503 })
+        : new Response(null, {
+            status: url.endsWith("/functions/v1/works") ? 204 : 405,
+          }),
     hostname: "127.0.0.1",
     port: 0,
   });
 
   try {
     await withConfig(
-      "[functions.works]\nverify_jwt = true\n[functions.gone]\nverify_jwt = true\n",
+      "[functions.works]\nverify_jwt = true\n[functions.no-preflight]\nverify_jwt = false\n[functions.gone]\nverify_jwt = true\n",
       async (root) => {
         expect(await findBrokenFunctions(root, Number(stack.port))).toEqual([
           "gone",

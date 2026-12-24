@@ -70,7 +70,7 @@ async function main(): Promise<number> {
 
     if (broken.length > 0) {
       stdout.write(
-        `\n로컬 Supabase가 함수를 시작하지 못합니다: ${broken.join(", ")}\n스택을 켠 폴더가 지워졌다면 이 폴더에서 다시 켜세요. 데이터는 남습니다.\n  bun run db:stop && bun run db:start\n`
+        `\n로컬 Supabase가 함수를 시작하지 못합니다: ${broken.join(", ")}\n스택을 켠 폴더가 지워졌다면 이 폴더에서 다시 켜세요. 데이터는 남습니다.\n  bun run db:stop && bun run db:start\n다시 켜도 같으면 supabase/functions의 코드를 확인하세요.\n`
       );
     }
   }
