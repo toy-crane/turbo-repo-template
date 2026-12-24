@@ -44,4 +44,5 @@
 - iOS는 러너 로그에 `AGENT_DEVICE_RUNNER_REPAIR_TEXT_ENTRY expectedLength=6 observedLength=3`을 남긴다. `observedLength=3`은 닉네임 칸의 placeholder `닉네임`이다. 로그 경로는 `agent-device logs path`가 알려 주는 세션 폴더의 `runner.log`다.
 - Android도 증상은 같지만 텍스트 입력을 컴파일된 helper APK가 맡아 소스로 확인하지 못했다. 위 로그 표시도 iOS에서만 남는다. Android에서는 입력 방법을 바꿔 가며 비교한다.
 - 시뮬레이터 키패드를 직접 눌러 넣거나 `adb shell input text`로 넣으면 다음 화면의 입력칸은 비어 있다. 앱이 화면 사이로 값을 옮기는 것이 아니다. 화면을 넘기는 입력에서 다음 화면에 값이 남아 있으면 앱보다 이 동작을 먼저 의심한다.
-- 2026-08-17에 확인했다. `agent-device`를 올릴 때 이 동작이 남아 있는지 다시 본다.
+- 위 내용은 2026-08-17에 `agent-device 0.20.5`에서 확인했다. `agent-device`를 올릴 때 이 동작이 남아 있는지 다시 본다.
+- iOS에서는 `0.22.11`에서 고쳐졌다. 2026-12-24에 같은 로그인 흐름에서 코드 여섯 자리를 `fill`로 넣자 닉네임 칸이 비어 있었고 `다음`도 비활성이었다. 러너는 다시 치는 대신 `AGENT_DEVICE_RUNNER_TEXT_ENTRY_INPUT_REMOVED_AFTER_DELIVERY`를 남겼다. Android는 `0.22.11`에서 아직 확인하지 않았으므로 결함이 남아 있다고 보고 진행한다.
