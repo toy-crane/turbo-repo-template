@@ -72,7 +72,7 @@
 # 앱 검증
 
 - `apps/mobile`, `apps/api`, `apps/web`이 하는 일을 바꾸면 PR을 올리기 전에 그 앱의 `.claude/skills/verify/SKILL.md`를 따른다. 실제로 실행하고, 깨뜨려 보고, 본 것을 PR에 적는 절차다. 여러 앱을 바꿨으면 앱마다 따른다.
-- 세션의 스킬 목록에 `verify`가 없으면 파일을 직접 읽는다. Codex와 맥 미니에서 실행하는 세션은 이 스킬을 자동으로 불러오지 못한다.
+- 세션의 스킬 목록에 `verify`가 없으면 파일을 직접 읽는다. Codex와 self-hosted runner에서 실행하는 세션은 이 스킬을 자동으로 불러오지 못한다.
 - `supabase/`를 바꾸면 그 데이터를 쓰는 앱의 절차를 따른다.
 - `apps/`에 앱을 더하면 그 앱의 `verify` 스킬도 만든다.
 
