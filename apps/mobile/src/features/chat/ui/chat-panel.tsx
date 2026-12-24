@@ -21,6 +21,7 @@ import {
   Text,
   TextInput,
   type TextInputInstance,
+  useWindowDimensions,
   View,
   type ViewInstance,
 } from "react-native";
@@ -46,6 +47,7 @@ import { AssistantMessage } from "./assistant-message";
 import { chatLabels } from "./chat-labels";
 import { ComposerSurface } from "./composer-surface";
 import { LatestMessageButton } from "./latest-message-button";
+import { useEndSpace } from "./use-end-space";
 import { useEnteringMessage } from "./use-entering-message";
 import { useLateAnswer } from "./use-late-answer";
 import { UserMessage } from "./user-message";
@@ -53,6 +55,8 @@ import { WaitingAnswer } from "./waiting-answer";
 
 const INPUT_MAX_HEIGHT = 120;
 const INPUT_MIN_HEIGHT = 48;
+/** Larger text may take a taller field, but never most of a small screen. */
+const INPUT_MAX_SCREEN_SHARE = 0.25;
 const KEYBOARD_INPUT_GAP = 8;
 const LATEST_OVERLAY_HEIGHT = 60;
 const USER_SCROLL_THRESHOLD = 24;
@@ -194,13 +198,20 @@ export function ChatPanel({
   topInset?: number;
 }) {
   const insets = useSafeAreaInsets();
+  const { fontScale, height: windowHeight } = useWindowDimensions();
+  const inputMaxHeight = Math.max(
+    INPUT_MAX_HEIGHT,
+    Math.min(
+      INPUT_MAX_HEIGHT * fontScale,
+      windowHeight * INPUT_MAX_SCREEN_SHARE
+    )
+  );
   const listRef = useRef<LegendListRef | null>(null);
   const composerRef = useRef<ViewInstance | null>(null);
   const [anchorIndex, setAnchorIndex] = useState<number | undefined>();
   const [isFollowingLatest, setIsFollowingLatest] = useState(true);
   const [isPositioningQuestion, setIsPositioningQuestion] = useState(false);
   const [composerHeight, setComposerHeight] = useState(0);
-  const [inputHeight, setInputHeight] = useState(INPUT_MIN_HEIGHT);
   const pendingAnchorIndex = useRef<number | undefined>(undefined);
   const userMomentum = useRef<true | undefined>(undefined);
   const userScrollStart = useRef<number | undefined>(undefined);
@@ -224,6 +235,14 @@ export function ChatPanel({
   const { contentInsetEndAdjustment, onComposerLayout } =
     useKeyboardChatComposerInset(listRef, composerRef);
   const { freeze, scrollMessageToEnd } = useKeyboardScrollToEnd({ listRef });
+  const { answerFitsEndSpace, onEndSpaceChanged } = useEndSpace({
+    bottomInset: insets.bottom,
+    composerHeight,
+    isFollowingLatest,
+    isPositioningQuestion,
+    listRef,
+    userScrollStart,
+  });
 
   const announcedError = useRef<Error | undefined>(undefined);
 
@@ -293,21 +312,6 @@ export function ChatPanel({
       setIsFollowingLatest(true);
     }
   }, []);
-  const resizeInput = useCallback(
-    (
-      event: NativeSyntheticEvent<{
-        contentSize: { height: number; width: number };
-      }>
-    ) => {
-      setInputHeight(
-        Math.min(
-          INPUT_MAX_HEIGHT,
-          Math.max(INPUT_MIN_HEIGHT, event.nativeEvent.contentSize.height)
-        )
-      );
-    },
-    []
-  );
   const updateComposerLayout = useCallback(
     (event: LayoutChangeEvent) => {
       onComposerLayout(event);
@@ -353,7 +357,6 @@ export function ChatPanel({
     const isFirstQuestion = nextAnchorIndex === 0;
     setAnchorIndex(nextAnchorIndex);
     setIsFollowingLatest(true);
-    setInputHeight(INPUT_MIN_HEIGHT);
     if (!isFirstQuestion) {
       pendingAnchorIndex.current = nextAnchorIndex;
       setIsPositioningQuestion(true);
@@ -419,6 +422,7 @@ export function ChatPanel({
                 anchorIndex,
                 anchorOffset: topInset + MESSAGE_TOP_SPACING,
                 onReady: anchorIndex === 0 ? undefined : positionQuestion,
+                onSizeChanged: onEndSpaceChanged,
               }
         }
         applyWorkaroundForContentInsetHitTestBug
@@ -438,7 +442,7 @@ export function ChatPanel({
         keyExtractor={messageKey}
         ListFooterComponent={isAnswerLate ? <WaitingAnswer /> : undefined}
         maintainScrollAtEnd={
-          isFollowingLatest && !isPositioningQuestion
+          isFollowingLatest && !(isPositioningQuestion || answerFitsEndSpace)
             ? {
                 animated: false,
                 on: { dataChange: true, itemLayout: true },
@@ -540,13 +544,17 @@ export function ChatPanel({
               className="flex-1 px-3 py-2.5 text-base text-foreground"
               multiline
               onChangeText={chat.setDraft}
-              onContentSizeChange={resizeInput}
               onSubmitEditing={send}
               placeholder="메시지를 입력하세요"
               placeholderTextColorClassName="accent-field-placeholder"
               ref={inputRef}
               returnKeyType="send"
-              style={{ height: inputHeight, maxHeight: INPUT_MAX_HEIGHT }}
+              // The system grows the field with what it shows, the placeholder
+              // included, so larger text gets the height it needs.
+              style={{
+                maxHeight: inputMaxHeight,
+                minHeight: INPUT_MIN_HEIGHT,
+              }}
               submitBehavior="submit"
               testID="chat-input"
               value={chat.draft}
