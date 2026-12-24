@@ -1,0 +1,4 @@
+interface:
+  display_name: "서비스 연결"
+  short_description: "Sentry, PostHog, OneSignal, OpenAI를 새 앱에 연결하고 확인합니다"
+  default_prompt: "새 앱을 Sentry, PostHog, OneSignal, OpenAI에 연결하고 기록이 도착하는지 확인하려면 $connect-services Skill을 사용해 주세요."

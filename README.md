@@ -52,6 +52,7 @@ bun run setup --project-slug aurora-notes --display-name "Aurora Notes" --mobile
    - Supabase 주소와 publishable key는 `bun run db:status`가 보여 줍니다.
    - Sentry, PostHog, OneSignal 값은 [운영 도구 준비](#처음-실행할-때-운영-도구-준비)에서 만듭니다.
    - Google 로그인을 아직 쓰지 않으면 `placeholder.apps.googleusercontent.com`을 두 client ID에 넣습니다. 이메일 로그인은 그대로 동작합니다.
+   - Claude Code나 Codex를 쓰면 `connect-services` Skill이 이 단계와 4번의 OpenAI 연결을 대신합니다.
 3. 정해진 AI 답변으로 가입, 첫 답변, 계정 삭제를 확인합니다. OpenAI 키가 필요 없습니다.
 
    ```bash
@@ -317,7 +318,9 @@ Expo Go와 Metro 재시작만으로는 Google 네이티브 로그인을 검증�
 ## 처음 실행할 때: 운영 도구 준비
 
 Sentry, PostHog, OneSignal의 연결 값은 필수입니다. 하나라도 없으면 앱이 빌드되지 않고 서버가 모든 요청에 실패로 답합니다.
-세 서비스 모두 무료로 시작할 수 있습니다.
+세 서비스 모두 무료로 시작할 수 있습니다. PostHog 무료 요금제는 조직 하나에 프로젝트를 하나만 만들 수 있습니다.
+
+Claude Code나 Codex에서 `connect-services` Skill을 실행하면 빠진 값을 찾아 프로젝트를 만들고, 기록이 실제로 도착하는지까지 확인합니다. 직접 하려면 아래 표를 따르세요.
 
 | 서비스 | 만들 것 | 넣을 곳 |
 | --- | --- | --- |

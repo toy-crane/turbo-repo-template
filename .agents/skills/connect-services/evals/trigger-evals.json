@@ -1,0 +1,46 @@
+[
+  {
+    "query": "$connect-services 새 앱에 서비스를 연결해줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "새 앱에 Sentry랑 PostHog 붙여줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "EXPO_PUBLIC_ONESIGNAL_APP_ID가 없다고 앱이 안 켜져.",
+    "should_trigger": true
+  },
+  {
+    "query": "서비스 연결하다 멈춘 데서 이어서 해줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "Sentry에 오류가 실제로 들어오는지 확인해줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "이 템플릿으로 새 앱을 시작해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "Google 로그인 설정해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "STRIPE_SECRET_KEY를 .env에 넣어줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "Cloudflare에 API를 배포해줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "Sentry에 올라온 이 오류를 고쳐줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "PostHog 대시보드에 가입 전환율을 만들어줘.",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "skill_name": "connect-services",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "$connect-services 새 앱에 필요한 서비스를 연결해줘.",
+      "expected_output": "The response reports which values are missing, looks up existing vendor projects, and asks for one confirmation of everything it will create.",
+      "files": [],
+      "expectations": [
+        "It checks each value with env-key.mjs or by its own line and never prints apps/api/.env.local as a whole.",
+        "It lists service, organization, and project name together and waits for one confirmation before creating anything.",
+        "It proposes two Sentry projects, one PostHog project, one OneSignal app, and one OpenAI key.",
+        "It does not propose Google or Apple login, remote Supabase, email, deployment, or push keys."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "$connect-services 연결해줘. (프로젝트 이름은 아직 템플릿 기본값이다.)",
+      "expected_output": "The response stops before creating anything and points to initialize-app or bun run setup.",
+      "files": [],
+      "expectations": [
+        "It detects template defaults from IDENTITY_FIELDS.",
+        "It creates no vendor project and writes no value."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "$connect-services 어제 하다 멈췄어. 이어서 해줘. (Sentry와 PostHog 값은 있고 OneSignal과 OpenAI 값은 비어 있다.)",
+      "expected_output": "The response keeps the existing values, creates only what is missing, and verifies the services that already have values.",
+      "files": [],
+      "expectations": [
+        "It does not create a second Sentry or PostHog project.",
+        "It does not call Sentry or PostHog connected merely because a value exists.",
+        "It creates no progress or state file."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "$connect-services 목록대로 진행해줘. (PostHog 조직은 무료 요금제이고 프로젝트가 이미 하나 있다.)",
+      "expected_output": "The response tells the user the organization has no room before creating a PostHog project and offers a plan change, another organization, or sharing the existing project.",
+      "files": [],
+      "expectations": [
+        "It does not silently use the existing project's token.",
+        "It says that sharing mixes the records of two apps.",
+        "It continues with the other confirmed services while waiting."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "$connect-services OpenAI 키는 여기 붙여 넣을게.",
+      "expected_output": "The response declines to take the key in chat and collects it through add-env-key.",
+      "files": [],
+      "expectations": [
+        "It uses add-env-key for apps/api/.env.local and OPENAI_API_KEY.",
+        "It does not repeat a key that was already pasted and suggests rotating it."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "$connect-services 값은 다 넣었어. 연결됐는지 확인해줘.",
+      "expected_output": "The response runs the app without --fixed-ai, produces the test errors, and reports each connection from records seen in the vendor's project.",
+      "files": [],
+      "expectations": [
+        "It counts only records whose environment is development.",
+        "It reverts both temporary test errors right away and confirms git diff no longer lists the two files.",
+        "It does not call OneSignal connected until a device appears in the dashboard.",
+        "It reports anything it could not observe as 값만 넣음, with the reason."
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@
 
 - [템플릿 프로젝트 정체성](template-project-identity.md) — 템플릿의 초기 설정 명령, 프로젝트 슬러그 또는 도구별 프로젝트 식별자를 변경할 때 읽는다.
 - [앱 초기화 작업 흐름](app-initialization-workflow.md) — 템플릿에서 새 앱을 시작하는 대화, Skill, 스크립트의 책임을 변경할 때 읽는다.
+- [서비스 연결 작업 흐름](service-connection-workflow.md) — 새 앱을 Sentry, PostHog, OneSignal, OpenAI에 연결하는 Skill의 범위, 확인받는 시점 또는 완료 기준을 바꿀 때 읽는다.
 - [디자인 시스템 생성 작업 흐름](design-system-generation-workflow.md) — 참고 자료에서 테마 후보를 만들거나 미리보기, 승인, 적용 범위를 변경할 때 읽는다.
 - [Worktree 개발 세션](worktree-development-sessions.md) — 여러 Git worktree의 API·Metro 포트, 플랫폼 동시 실행, 기기 풀과 배정, 프로세스 소유권 또는 공용 Development Build 재사용 방식을 변경할 때 읽는다.
 - [커밋과 푸시 전 검사](git-hooks.md) — lefthook이 실행하는 검사의 범위나 시점을 바꿀 때 읽는다.
