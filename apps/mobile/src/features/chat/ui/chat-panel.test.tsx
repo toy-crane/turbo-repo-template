@@ -9,7 +9,7 @@ import {
 import type { UIMessage } from "ai";
 import { setStringAsync } from "expo-clipboard";
 import { useState } from "react";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { AccessibilityInfo, Dimensions, StyleSheet } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import type { ChatSession } from "@/features/chat/state/use-chat-session";
@@ -29,6 +29,7 @@ interface MockAnchoredEndSpace {
     anchorKey: string | undefined;
     size: number;
   }) => void;
+  onSizeChanged?: (size: number) => void;
 }
 
 jest.mock("@legendapp/list/keyboard", () => {
@@ -986,6 +987,40 @@ describe("ChatPanel", () => {
     expect(screen.queryByLabelText(chatLabels.latest)).not.toBeOnTheScreen();
   });
 
+  test("답변이 끝 공간에 들어가는 동안은 따라가지 않고 넘치면 따라간다", async () => {
+    jest.useFakeTimers();
+    const question = textMessage("user-1", "user", "질문");
+    const props = { chat: chatSession({ draft: "질문" }) };
+    const { rerender } = await renderWithProviders(<ChatPanel {...props} />);
+    const list = () => screen.getByTestId("chat-list").props;
+    const reportEndSpace = (size: number) =>
+      act(() => list().anchoredEndSpace.onSizeChanged(size));
+
+    await fireEvent(screen.getByTestId("chat-composer"), "layout", {
+      nativeEvent: { layout: { height: 92 } },
+    });
+    await fireEvent.press(screen.getByLabelText(chatLabels.send));
+    await rerender(
+      <ChatPanel chat={chatSession({ isBusy: true, messages: [question] })} />
+    );
+
+    await reportEndSpace(728);
+    expect(list().maintainScrollAtEnd).toBe(false);
+
+    // The list is put at its real end only after the last change has settled.
+    await reportEndSpace(694);
+    expect(mockScrollToEnd).not.toHaveBeenCalled();
+    await act(() => jest.advanceTimersByTime(100));
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
+    expect(mockScrollToEnd).toHaveBeenCalledWith({ animated: false });
+
+    await reportEndSpace(92);
+    expect(list().maintainScrollAtEnd).toEqual({
+      animated: false,
+      on: { dataChange: true, itemLayout: true },
+    });
+  });
+
   test("입력과 전송을 채팅 세션에 연결한다", async () => {
     const send = jest.fn();
     const user = userEvent.setup();
@@ -999,35 +1034,32 @@ describe("ChatPanel", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  test("긴 입력을 보내면 입력창 높이를 한 줄로 줄인다", async () => {
-    const user = userEvent.setup();
-    await renderWithProviders(
-      <ChatPanel
-        chat={chatSession({
-          draft: "여러 줄로 늘어난 긴 질문",
-          send: jest.fn(),
-        })}
-      />
-    );
-    const input = screen.getByLabelText(chatLabels.input);
-
-    await act(() => {
-      input.props.onContentSizeChange({
-        nativeEvent: { contentSize: { height: 240, width: 300 } },
+  test("입력창 높이를 고정하지 않고 큰 글씨에서는 더 자라게 둔다", async () => {
+    const original = {
+      screen: Dimensions.get("screen"),
+      window: Dimensions.get("window"),
+    };
+    const setFontScale = (fontScale: number) =>
+      act(() => {
+        const size = { fontScale, height: 844, scale: 3, width: 390 };
+        Dimensions.set({ screen: size, window: size });
       });
-    });
+    const inputStyle = () =>
+      StyleSheet.flatten(screen.getByLabelText(chatLabels.input).props.style);
 
-    expect(
-      StyleSheet.flatten(screen.getByLabelText(chatLabels.input).props.style)
-        .height
-    ).toBe(120);
+    try {
+      await renderWithProviders(<ChatPanel chat={chatSession()} />);
 
-    await user.press(screen.getByLabelText(chatLabels.send));
+      await setFontScale(1);
+      expect(inputStyle()).toMatchObject({ maxHeight: 120, minHeight: 48 });
+      expect(inputStyle().height).toBeUndefined();
 
-    expect(
-      StyleSheet.flatten(screen.getByLabelText(chatLabels.input).props.style)
-        .height
-    ).toBe(48);
+      await setFontScale(3);
+      expect(inputStyle()).toMatchObject({ maxHeight: 211, minHeight: 48 });
+      expect(inputStyle().height).toBeUndefined();
+    } finally {
+      await act(() => Dimensions.set(original));
+    }
   });
 
   test("답변을 받는 동안 전송 자리는 중지가 된다", async () => {
