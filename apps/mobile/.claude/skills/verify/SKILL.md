@@ -49,9 +49,8 @@ iOS는 보통 크기로 장면을 연 뒤에 글씨를 키운다. 큰 글씨로 
 - 두 플랫폼의 차이
 
 사용자 흐름을 바꿨으면 `bun run e2e ios android`도 실행한다. 여정이 실패하면 여정 파일이 아니라 앱을
-고친다. 단, `delete-account`만 실패하고 `docker logs supabase_edge_runtime_<project_id>`에
-`failed to determine entrypoint`가 있으면 앱 문제가 아니다.
-[로컬 Supabase를 켠 폴더가 지워진 것](../../../../../docs/follow-ups/local-supabase-serves-functions-from-deleted-checkout.md)이다.
+고친다. 단, 끝에 `로컬 Supabase가 함수를 시작하지 못합니다`가 나오면 앱 문제가 아니다. 안내대로 스택을 다시
+켠다. 다른 세션도 함께 쓰는 스택이므로 쓰는 세션이 없을 때 켠다.
 
 ## 보고
 

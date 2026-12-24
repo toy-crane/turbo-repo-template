@@ -719,6 +719,9 @@ pgTAP은 `extensions` 스키마에 자체 함수를 많이 만들고 그 함수�
 `bun run db:start`는 API URL과 publishable key를 포함한 접속 정보를 출력합니다.
 같은 정보는 `bun run db:status`로 다시 확인할 수 있습니다.
 
+스택은 `db:start`를 실행한 폴더의 Edge Function을 실행합니다. 그 폴더를 지우면 계정 삭제가 실패합니다.
+남아 있는 폴더에서 `bun run db:stop && bun run db:start`를 실행하면 풀립니다. 데이터는 그대로 남습니다.
+
 ## Supabase 스키마 변경
 
 `supabase/schemas/`의 `.sql` 파일이 데이터베이스 구조의 원본입니다.

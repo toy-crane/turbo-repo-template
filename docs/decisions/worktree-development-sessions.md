@@ -14,7 +14,7 @@
 - 네이티브 Development Build는 저장소 단위로 공유한다. 플랫폼과 Expo native fingerprint가 같은 worktree는 공용 빌드 결과를 설치해 재사용한다.
 - Android Development Build를 새로 만들 때는 worktree별 `GRADLE_USER_HOME`을 사용한다. Gradle wrapper, 의존성과 빌드 캐시가 다른 worktree의 절대 경로를 다시 쓰지 않는다. persistent Gradle daemon은 사용하지 않아 빌드가 끝난 뒤 해당 홈을 쓰는 JVM을 남기지 않는다.
 - 앱 데이터와 로그인 상태는 공용 빌드에 포함하지 않는다. 각 worktree에 배정한 Simulator 또는 AVD가 독립적으로 소유한다.
-- 로컬 Supabase 스택은 모든 worktree가 공유한다. 개발 세션 명령은 Supabase를 시작하거나 중지하거나 초기화하지 않는다.
+- 로컬 Supabase 스택은 모든 worktree가 공유한다. 개발 세션 명령은 Supabase를 시작하거나 중지하거나 초기화하지 않는다. 스택은 자기를 켠 폴더의 `supabase/functions`를 실행하므로 그 폴더를 지우면 함수만 실패한다. 여정이 실패하면 `bun run e2e`가 함수가 시작되는지 확인하고 다시 켜는 명령을 알려 준다.
 - Portless를 기본 개발 경로에 넣지 않는다. slot에서 실제 포트를 계산하고 개발 세션이 직접 소유한다.
 - 개발 세션이 정한 모바일 API와 Supabase 포트는 `EXPO_PUBLIC_DEV_SESSION_API_PORT`와 `EXPO_PUBLIC_DEV_SESSION_SUPABASE_PORT`로 Metro에 전달한다. 앱은 이 값이 있으면 일반 모바일 URL보다 우선한다. 세션은 포트만 정하고 호스트는 앱이 정한다.
 - 앱은 `process.env.EXPO_OS`로 자기 번들의 플랫폼을 보고 호스트를 정한다. Android는 `10.0.2.2`, 나머지는 `127.0.0.1`이다. API는 worktree slot의 포트를 사용하고 Supabase는 `supabase/config.toml`에 적힌 포트를 사용한다. 세션은 API에도 같은 스택의 주소를 넘겨 `apps/api/.env.local`보다 우선하게 한다.
