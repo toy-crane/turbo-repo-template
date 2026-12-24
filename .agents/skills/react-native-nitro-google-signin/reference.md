@@ -3,7 +3,8 @@
 ## Package
 
 - **npm:** `react-native-nitro-google-signin`
-- **peer:** `react-native-nitro-modules` (required), `expo` (optional)
+- **peer:** `react-native-nitro-modules` ≥ 0.36 (required), `expo` (optional)
+- **compatibility:** `compatibility.json` + [Compatibility guide](https://react-native-nitro-google-sign-in.github.io/docs/getting-started/compatibility)
 - **platforms:** Android, iOS — no web, no Expo Go
 
 ## API
@@ -19,8 +20,8 @@ Full types: https://react-native-nitro-google-sign-in.github.io/docs/guide/api-r
 | `presentExplicitSignIn()`        | Explicit Sign in with Google UI (Android dialog)                                                     |
 | `requestScopes(scopes)`          | `{ accessToken, serverAuthCode }` after sign-in; **`offlineAccess: true` required only for non-null `serverAuthCode`** — use `accessToken` for on-device Google APIs |
 | `getCurrentUser()`                 | Sync: current user + `scopes`, or `null`. Use before `requestScopes` to skip duplicate consent |
-| `getTokens()`                      | `{ idToken, accessToken }` after sign-in; throws `SIGN_IN_REQUIRED` if not signed in |
-| `clearCachedAccessToken(token)`    | Clears cached access token (Android) or marks session for refresh (iOS) |
+| `getTokens()`                      | `{ idToken, accessToken }` after sign-in; throws `SIGN_IN_REQUIRED` if not signed in. Android: works without an Activity (background tasks) while scopes are granted; consent needed then → `IN_PROGRESS` |
+| `clearCachedAccessToken(token)`    | Clears cached access token (Android, no Activity needed) or marks session for refresh (iOS) |
 | `signOut()`                      | iOS GIDSignOut; Android disables auto sign-in semantics                                              |
 | `revokeAccess(id)`               | Android: revokes by email/id. iOS: current session only — throws if `id` does not match active user |
 
@@ -43,13 +44,15 @@ Full types: https://react-native-nitro-google-sign-in.github.io/docs/guide/api-r
 
 Helpers: `isSuccessResponse`, `isNoSavedCredentialFoundResponse`, `isCancelledResponse`, `isErrorWithCode`, `statusCodes`, `GoogleSignInError`
 
+Errors thrown by the native side reach JS as `GoogleSignInError` with `code` set (one of `statusCodes`) and the raw bridged error as `cause`.
+
 ### Button
 
 `GoogleSignInButton`, `useGoogleSignInFromButton`, `GOOGLE_SIGN_IN_BUTTON_HEIGHT` (48), `GOOGLE_SIGN_IN_BUTTON_WIDTH` (`standard` 230 / `wide` 312 / `icon` 48), `signInBehavior`: `credentialManager` | `buttonFlow` | `none`
 
 ## Google Cloud & config files (bare + Expo)
 
-OAuth clients, SHA-1, `google-services.json`, `GoogleService-Info.plist`, file paths:
+OAuth clients, SHA-1, `google-services.json`, `GoogleService-Info.plist`, file paths:  
 https://react-native-nitro-google-sign-in.github.io/docs/setup/google-cloud
 
 ## Expo {#expo}
@@ -79,6 +82,8 @@ plugins: [
 
 Use explicit `webClientId` on Android (no `google-services.json`).
 
+**UIKit Scene Lifecycle (iOS 27 / Xcode 27):** For Expo SDK 57, configure `expo-build-properties` with `{ ios: { enableSceneSupport: true } }` to fix `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption` crash on launch (enabled by default in SDK 58+). Wire `GIDSignIn.sharedInstance.handle(url)` in `SceneDelegate.swift` (`scene(_:openURLContexts:)`).
+
 ## Android {#android}
 
 **Credential Manager + GMS:** Library ships `androidx.credentials`, `credentials-play-services-auth`, `googleid`, `play-services-auth` — do not add duplicates unless you use Credential Manager for other providers. Play services on device required; call `checkPlayServices()`. Use **Web** client ID in `configure()`, not Android client ID.
@@ -107,8 +112,8 @@ Expo: config plugin applies Gradle on `prebuild` when `googleServicesFile` is se
 
 - Add `GoogleService-Info.plist` to target
 - URL scheme: `REVERSED_CLIENT_ID` from plist
-- `autoDetect` needs `WEB_CLIENT_ID` in plist
-- Bare RN: recommended `GIDSignIn.sharedInstance.handle(url)` in `AppDelegate` `application(_:open:options:)`; required if multiple `openURL` handlers
+- Apps adopting UIKit scene lifecycle (Expo `enableSceneSupport` or bare `UISceneDelegate`): required `GIDSignIn.sharedInstance.handle(url)` in `SceneDelegate` `scene(_:openURLContexts:)` and `scene(_:willConnectTo:options:)`
+- Bare RN without scenes: recommended `GIDSignIn.sharedInstance.handle(url)` in `AppDelegate` `application(_:open:options:)`; required if multiple `openURL` handlers
 
 ## Google Cloud
 

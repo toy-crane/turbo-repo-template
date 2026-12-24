@@ -6,18 +6,24 @@ description: >
   Covers setup, Metro config, global.css, theming, className props, accent-* color
   props, platform/data/state/responsive variants, CSS variables, custom utilities,
   withUniwind for third-party components, cn/tailwind-merge, tailwind-variants,
-  safe area utilities, LayoutDirection, gradients, fonts, React Navigation,
+  safe area utilities, ScopedVariables, LayoutDirection, gradients, fonts, React Navigation,
   UI kits, diagnostics, troubleshooting, and Uniwind Pro features. Does not
   cover NativeWind migration.
 ---
 
 # Uniwind
 
-> Uniwind 1.7.0+ / Uniwind Pro 1.2.1+ / Tailwind CSS v4 / React Native 0.81+ / Expo SDK 54+
+> Uniwind 1.14.0+ / Uniwind Pro 1.10.0+ / Tailwind CSS v4 / React Native 0.81+ (Pro: 0.83 - 0.89) / Expo SDK 54+ (Pro: 55 - 58)
 
-If user has lower version, recommend updating to 1.7.0+ (free) / 1.2.1+ (Pro) for best experience.
+If user has lower version, recommend updating to 1.14.0+ (free) / 1.10.0+ (Pro) for best experience. Uniwind Pro needs Reanimated v4 and a minimum `react-native-nitro-modules` version that varies per release (0.37.2+ from Pro 1.9.2; older Pro versions: see https://docs.uniwind.dev/pro/compatibility). The version notes below say which features need which version on older installs.
 
 `LayoutDirection` is available from Uniwind 1.8.0+.
+
+`ScopedVariables` scopes CSS variable overrides to a component subtree and is available from Uniwind 1.11.0+ / Uniwind Pro 1.6.0+.
+
+Native CSS cascade order (layers, specificity, source order) is honored from Uniwind 1.13.0+ / Uniwind Pro 1.9.0+. Older versions resolve conflicting custom classes and utilities differently.
+
+`platform-color()` (system colors through React Native's `PlatformColor`) and the `Text` `[line-break:*]` / `[word-break:*]` props are available from Uniwind 1.14.0+ / Uniwind Pro 1.10.0+.
 
 Uniwind brings Tailwind CSS v4 to React Native. All core React Native components support the `className` prop out of the box. Styles are compiled at build time — no runtime overhead.
 
@@ -35,7 +41,7 @@ Uniwind brings Tailwind CSS v4 to React Native. All core React Native components
 10. **`accent-` prefix is REQUIRED for non-style color props** — This is crucial. Props like `color` (Button, ActivityIndicator), `tintColor` (Image), `thumbColor` (Switch), `placeholderTextColor` (TextInput) are NOT part of the `style` object. You MUST use the corresponding `{propName}ClassName` prop with `accent-` prefixed classes. Example: `<ActivityIndicator colorClassName="accent-blue-500" />` NOT `<ActivityIndicator className="text-blue-500" />`. Regular Tailwind color classes (like `text-blue-500`) only work on `className` (which maps to `style`). For non-style color props, always use `accent-`.
 11. **rem default is 16px** — NativeWind used 14px. Set `polyfills: { rem: 14 }` in metro config if migrating.
 12. **`cssEntryFile` must be a relative path string** — Use `'./global.css'` not `path.resolve(__dirname, 'global.css')`.
-13. **Deduplicate with `cn()` when mixing custom CSS classes and Tailwind** — Uniwind does NOT auto-deduplicate. If a custom CSS class (`.card { padding: 16px }`) and a Tailwind utility (`p-6`) set the same property, both apply with unpredictable results. Always wrap with `cn('card', 'p-6')` when there's overlap.
+13. **Native follows the CSS cascade (Uniwind 1.13.0+ / Pro 1.9.0+)** — Conflicts resolve like in the browser: `!important`, then cascade layer, then selector specificity, then order in the compiled CSS. The order of classes inside `className` never matters. Tailwind utilities live in `@layer utilities`, so for normal (non-`!important`) declarations an unlayered custom class (`.card { border-radius: 12px }`) beats `rounded-2xl`. To let utilities override a custom class, declare it inside `@layer components { ... }`. `cn()` / `tailwind-merge` only dedupes Tailwind utilities against each other; it never removes a custom class like `card`.
 14. **Important utilities are supported** — Tailwind important modifier works in classNames with `!` at the end: `bg-red-500!`, `active:bg-red-500!`, `ios:pt-12!`. Leading `!bg-red-500` syntax is deprecated. Important utilities override non-important utilities for the same style property, but inline `style` still overrides className.
 
 ## Reference Routing
@@ -44,12 +50,12 @@ Read only relevant bundled reference files under `references/` after identifying
 
 - Setup/config install issues: `references/setup.md`
 - React Native component className props, accent color props, or component examples: `references/component-bindings.md`
-- Third-party components, `withUniwind`, dynamic class names, `tailwind-variants`, `cn`, or important utilities: `references/styling-patterns.md`
+- Third-party components, `withUniwind`, dynamic class names, `tailwind-variants`, `cn`, important utilities, or style precedence: `references/styling-patterns.md`
 - Themes, CSS variables, `ScopedTheme`, `LayoutDirection`, color spaces, or runtime variable APIs: `references/theming.md`
-- Platform, data, state, responsive, or safe-area utilities: `references/variants-and-selectors.md`
-- CSS functions, custom CSS, `@utility`, `@theme`, fonts, or gradients: `references/css-and-utilities.md`
+- Platform, data, state, responsive (including height media queries), or safe-area utilities: `references/variants-and-selectors.md`
+- CSS functions (including `light-dark()`, `platform-color()`, `min()` / `max()` and `clamp()`), custom CSS, `@utility`, `@theme`, fonts, drop-shadow filters, or gradients: `references/css-and-utilities.md`
 - React Navigation, UI kits, support matrix, or unsupported classes: `references/integrations.md`
-- Uniwind Pro installation, animations, diagnostics, group variants, default styles, native insets, or theme transitions: `references/pro.md`
+- Uniwind Pro installation, compatibility, animations, diagnostics and profiling, group variants, default styles, native insets, or theme transitions: `references/pro.md`
 - Broken styles, setup diagnostics, errors, cache issues, FAQ answers, MCP, or related skills: `references/troubleshooting.md`
 
 ## Workflow
@@ -62,3 +68,5 @@ Read only relevant bundled reference files under `references/` after identifying
 ## Related Skills
 
 NativeWind migration is intentionally separate. Use the `migrate-nativewind-to-uniwind` skill when the user wants to migrate from NativeWind.
+
+Use the `uniwind-react-native-to-nitro-ui-migration` skill when the user wants to move a React Native + Uniwind app's styling to NitroUI.

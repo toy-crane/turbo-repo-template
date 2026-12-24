@@ -8,8 +8,8 @@
       "sourceType": "github"
     },
     "add-project-skills": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "9fd2f17c6a80d0568155a7fd4a9347992a5d1fc5fcd2cda91b49db8aa09aa149",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "b038dee7ffd702d1597ec88f3a03f73ec877bad8fce740fb8641506c782a0b02",
       "skillPath": "skills/workflow/add-project-skills/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -22,19 +22,22 @@
       "sourceType": "github"
     },
     "agent-device": {
-      "computedHash": "42b12b0e38382c9f8412e20fe4f21dddd6848aad74889d127e13e7388cd95d35",
+      "commit": "17b98ad60ae49e2bff0d54cece28c95eff73928e",
+      "computedHash": "019b0afcf14197ea1eaf2f16d2dc214a088cb1a00302383912e18cd507d0f906",
       "skillPath": "skills/agent-device/SKILL.md",
       "source": "callstack/agent-device",
       "sourceType": "github"
     },
     "ai-sdk": {
-      "computedHash": "2a7c46dd396ba5c6a2989c4ca18e8ed9611f6871c4e22ee1445921aa7643bceb",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
+      "commit": "f4c3032cce263d949347549d5e4d0404d63e91c5",
+      "computedHash": "dc62304b7b4f4def3be201f2e9b066c1e5f47420b38cef82c2b06b14c267dd84",
+      "skillPath": "skills/ai-sdk/SKILL.md",
       "source": "vercel/ai",
       "sourceType": "github"
     },
     "animate-expo": {
-      "computedHash": "c06aa66638cf05bf74930096d54ff25e2a31dea3341403e692acfcfacb1108a0",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "a827c4dbec6d7975f9ab86f94df0807ecc84c2976e8f87bfcedc5d1572709d1e",
       "skillPath": "skills/animate-expo/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github"
@@ -159,8 +162,8 @@
       "sourceType": "github"
     },
     "expo-dev-loop": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "edf33514e40b86f75e7a621d85b65633f8283db2f212a20a449dde975565c589",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "4eafde55c9a52b044ff0784c15babe3f086d4b29ec5d34dfed933c13190fd9e6",
       "skillPath": "skills/expo/expo-dev-loop/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -208,8 +211,8 @@
       "sourceType": "github"
     },
     "expo-smoke-test": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "26472c81c376916580dc8da3cf1ae87fe60b9ec500083adad94cb31512d6b88d",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "5cdea2ede65e949997a72b8404aef821f37d8821ad41a1864072c5b793e9471a",
       "skillPath": "skills/expo/expo-smoke-test/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -236,15 +239,15 @@
       "sourceType": "github"
     },
     "implement": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "7a73a2da9341b8c91970bf58842250316970bb1d353acf393a5a468259fb7060",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "80c61da010da7c666fd5a0ff29ea0049ac197a2217d73a8fcdb891bf47d7e9fc",
       "skillPath": "skills/workflow/implement/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
     },
     "llm-evals": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "cbbd46bdc5bbb289446f891ed7f5547f39b26c48cb041ce0ec7eb419eb18df29",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "1266353f9ec0b2a59e8e6601aa06a0647f11eb9668d4916c525dd0730ba16ba3",
       "skillPath": "skills/workflow/llm-evals/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -257,8 +260,8 @@
       "sourceType": "github"
     },
     "merge": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "34924dcbdea0f6dc3d0fb258e2fe7eddbee378a79b6778836c063e62db2c6e04",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "1053b95871544ec43c657cd2962dcdfe064f7a983910dbfe9f767798d977a4bc",
       "skillPath": "skills/git/merge/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -271,8 +274,8 @@
       "sourceType": "github"
     },
     "project-knowledge": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "2e1b9d3508044b8e161f76ccb74a042958c78b41b53a930e70597ce2583fab97",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "0c15aaa52e587471c6e6c100d00e8ac84d064de90e2c92ebe68a2da9e334e428",
       "skillPath": "skills/workflow/project-knowledge/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -292,27 +295,29 @@
       "sourceType": "github"
     },
     "react-native-nitro-google-signin": {
-      "computedHash": "",
+      "commit": "892f65322de250d1a2979711901f40a334dfc1f0",
+      "computedHash": "46aa07550623bc6efefff05403104f538dd794d6b09e88bf46f8eb61823e53c5",
       "skillPath": "skills/react-native-nitro-google-signin/SKILL.md",
       "source": "react-native-nitro-google-sign-in/google-signin",
       "sourceType": "github"
     },
     "react-native-testing": {
-      "computedHash": "9bed4271c080eb6ff6745db5a634b28552571f197d6b5efe58a734e75fe162f0",
+      "commit": "da5101c0ae1e3663dcce7f2588bdee90ca06278b",
+      "computedHash": "94512be2571e32c68004c2fc65cc5ab7ec21d454deccf11edf3c1e3a06e429b2",
       "skillPath": "skills/react-native-testing/SKILL.md",
       "source": "callstack/react-native-testing-library",
       "sourceType": "github"
     },
     "resolve-follow-ups": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "81b5321c9fc9ef1d684d0ab37ce557ed12d3ff5d937133db5511171d69b1f8a0",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "8ad3b7db4f9191d1e63906fa3f6068ed4544efa9b81a2a5a07bf14d4a877af2f",
       "skillPath": "skills/workflow/resolve-follow-ups/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
     },
     "review-sessions": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "c203ffe97642af1b07bc92e65046e708358fd80ddc9e3e06f95c7bfcf482bcb0",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "e7568558eaecf94b06d13455cefe9ac33f7675cbb4762a232c8451c8d611798e",
       "skillPath": "skills/workflow/review-sessions/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
@@ -339,26 +344,29 @@
       "sourceType": "github"
     },
     "shape-idea": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "156a8b4f23b290e12c984784e4e906f79a72ad5826611465ac37ef8354e9d833",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "b216ae4f4e213692b631fe161eb971a51907c18f908f419927786bf77130be12",
       "skillPath": "skills/workflow/shape-idea/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"
     },
     "supabase": {
-      "computedHash": "6c585d307b020d6b9f06c61002eabd7dcb78c88171f8ed0717c4311595cf0461",
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
       "skillPath": "skills/supabase/SKILL.md",
       "source": "supabase/agent-skills",
       "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
       "sourceType": "github"
     },
     "supabase-server": {
-      "computedHash": "1a4acc77877cc4f4c3e1bf169ea3b16e9f8d91aa539f0b2bb6534036c42112e3",
+      "commit": "3bc9054c0f5d185c4fc08cad89186761b7f94afb",
+      "computedHash": "9a560aef83b25cbd6aa1c4f77dcdad7c771014d7ba30f64811b81516477ead12",
       "skillPath": "skills/supabase-server/SKILL.md",
       "source": "supabase/server",
       "sourceType": "github"
@@ -371,14 +379,15 @@
       "sourceType": "github"
     },
     "uniwind": {
-      "computedHash": "03ad51f7e27174ab20af090acb5dd60e34666c799aaf8465b3466f330cd01c7b",
+      "commit": "7a921409beca62e96099055ef2c56d2ca936b658",
+      "computedHash": "43835f77c461e5bffe31e69358b0be2c089b9d05f2068026e731da66df97e3d7",
       "skillPath": "skills/uniwind/SKILL.md",
       "source": "uni-stack/uniwind",
       "sourceType": "github"
     },
     "update-project-skills": {
-      "commit": "6d5868ba8204df7d0a4493d8798bfe279eada0a7",
-      "computedHash": "325b7d51d0a763a447c4033f34bfca840131f3c630ac3e5dfcfa10d2dfed4951",
+      "commit": "503c0e30e6b4a3e86f6b3d8c5ac9b5501f6929fa",
+      "computedHash": "e3f06901061a2263118dfbad2cf652774b849e162d54ca4568f26fcb3480dfc4",
       "skillPath": "skills/workflow/update-project-skills/SKILL.md",
       "source": "toy-crane/skills",
       "sourceType": "github"

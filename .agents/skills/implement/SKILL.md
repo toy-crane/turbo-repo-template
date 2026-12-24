@@ -105,13 +105,16 @@ Map every acceptance criterion of the active outcome to at least one check: an
 automated test, an eval, runtime evidence, or a combination. A criterion about
 the quality of LLM output that varies run to run, including a skill's or
 agent's behavior, maps to an eval: a mocked model call proves only the code
-around it. Hand `llm-evals` that criterion with its metric, held-out target,
-and case source, the active outcome, and `spec.md` as design context. It hands
-back the behavior change, the baseline and final held-out scores with their
-noise floor, each round's change, and where the eval lives; an unreached
-target comes back with the best score and failure causes, and that criterion
-stays incomplete. Report each eval criterion with its baseline and final
-scores as evidence. When the project holds a regression suite and this change
+around it. An outcome that adds or changes a model call, a prompt, or a skill's
+or agent's instructions owes an eval even when no criterion names the quality of
+its output. Hand `llm-evals` the criterion with its case source, and its metric
+and held-out target when the spec has them, or the changed behavior when no
+criterion covers it, with the active outcome and `spec.md` as design context. It
+hands back the behavior change, the criteria the user agreed to, what was seen
+against them, any baseline and final scores with their noise floor, and where
+the eval lives; an unmet criterion or unreached target comes back with its
+failures, and stays incomplete. Report that result as the criterion's
+evidence. When the project holds a regression suite and this change
 touches the behavior it guards, run that suite's upper tier, and its lower
 tier too when the model the product runs on differs from the one that tier
 last ran on, and report the result as evidence beside the criterion's own
@@ -201,11 +204,15 @@ later and final work blocked until that outcome's acceptance criteria and
 focused verification pass again. Complete means current proof, not historical
 success.
 
-Resolve in-scope discrepancies in the current work. Route a
-workaround whose root cause remains open, or an evidenced out-of-scope defect,
-through `project-knowledge` at discovery time, handing it the symptom, observed
-evidence, suspected cause, what was tried, and proposed next step, and keep
-the `docs/follow-ups/<slug>.md` path it reports for the handoff.
+Resolve in-scope discrepancies in the current work. Each time you get past an
+obstacle, such as a command that fails until something is done by hand, ask
+whether its cause is still in the repository: the next session would stop at
+the same place. Remove the cause when the spec's scope allows it. Route one
+that stays, a workaround whose root cause remains open, or an evidenced
+out-of-scope defect through `project-knowledge` at discovery time, handing it
+the symptom, observed evidence, suspected cause, what was tried, and proposed
+next step, and keep the `docs/follow-ups/<slug>.md` path it reports for the
+handoff.
 
 ## Complete deterministic verification before review
 
@@ -334,8 +341,8 @@ reverified. An uninspected required source or uncompared applicable criterion
 keeps the result incomplete. A completed review may leave recorded findings; zero
 findings is not the gate. Report the sources and reviewed scope used for the
 claim, each acceptance criterion with its checks and evidence, each probe with
-what it showed, the result or explicit waiver, what changed, and what remains
-open.
+what it showed, the result or explicit waiver, what changed, what remains
+open, and the path of every follow-up this run recorded.
 
 ## Make the delivered change directly reviewable
 
@@ -384,7 +391,9 @@ request or the repository has no GitHub remote, and say which applied.
 When the invoking skill says no person is present, skip the local server
 handoff below and put the screen and behavior evidence in the pull request
 body instead. Ask the user anything through the harness's question tool, not
-as chat text, and pass the same signal to `babysit-pr`. Without that signal,
+as chat text, and pass the same signal to `babysit-pr`. A run that opens no
+pull request for its work still publishes the follow-up files it wrote, in a
+pull request that holds only them and stays unmerged. Without that signal,
 everything here applies as written.
 
 ## Hand off the runnable product
