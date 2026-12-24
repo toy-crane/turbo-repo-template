@@ -77,6 +77,12 @@
 - 커밋과 푸시 때 실행되는 훅을 건너뛰지 않는다. 실패를 고친 뒤 다시 실행한다. 범위는 [커밋과 푸시 전 검사](docs/decisions/git-hooks.md)가 정한다.
 - 사용자가 요청하지 않으면 원격 저장소에 푸시하지 않는다.
 
+# 병합 규칙
+
+- Claude가 올린 PR은 [Claude 병합](docs/decisions/claude-merges.md)의 조건을 통과하면 Claude가 병합한다. 병합해도 되는지 묻지 않는다.
+- 병합하기 전에 [SECURITY.md](SECURITY.md)를 읽는다. 사람이 병합하는 변경이면 PR을 열어 두고 사용자에게 넘긴다.
+- 결제, 민감한 데이터, 고객끼리 공유하는 내용을 처음 넣는 PR에서는 `SECURITY.md`의 "이 앱에만 있는 것"도 채운다.
+
 <!-- toycrane-skills:start -->
 <!-- Written by add-project-skills. The next install or update replaces edits made here. -->
 ## Toycrane skills
