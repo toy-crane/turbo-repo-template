@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { run, runOrThrow } from "./command";
+import { javaEnv } from "./java";
 import { isPortFree, spawnSession } from "./processes";
 
 /** The spec fixes the default configuration. */
@@ -89,7 +90,12 @@ export function androidEnv(
   sdk: AndroidSdk,
   base: Record<string, string>
 ): Record<string, string> {
-  return { ...base, ANDROID_HOME: sdk.root, ANDROID_SDK_ROOT: sdk.root };
+  return {
+    ...base,
+    ...javaEnv(base),
+    ANDROID_HOME: sdk.root,
+    ANDROID_SDK_ROOT: sdk.root,
+  };
 }
 
 export async function listAvds(sdk: AndroidSdk): Promise<string[]> {
