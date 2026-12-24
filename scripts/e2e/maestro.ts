@@ -1,19 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { env } from "node:process";
 
 import { which } from "bun";
 
-// Maestro needs Java 17 or later. Homebrew keeps its Java out of the system's
-// lookup, so a fresh install fails with "Unable to locate a Java Runtime".
-const HOMEBREW_JAVA_HOMES = [
-  "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
-  "/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home",
-];
-
-function javaHome(): string | undefined {
-  return env.JAVA_HOME ?? HOMEBREW_JAVA_HOMES.find((path) => existsSync(path));
-}
+import {
+  HOMEBREW_JAVA_17,
+  HOMEBREW_JAVA_NEWEST,
+  javaEnv,
+} from "../dev/adapters/java";
 
 export function requireMaestro(): void {
   if (which("maestro")) {
@@ -32,7 +26,6 @@ export interface MaestroRun {
 }
 
 export function runMaestro({ device, file, variables }: MaestroRun): boolean {
-  const java = javaHome();
   const { status } = spawnSync(
     "maestro",
     [
@@ -48,7 +41,7 @@ export function runMaestro({ device, file, variables }: MaestroRun): boolean {
     {
       env: {
         ...env,
-        ...(java ? { JAVA_HOME: java } : {}),
+        ...javaEnv(env, [HOMEBREW_JAVA_17, HOMEBREW_JAVA_NEWEST]),
         MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true",
         MAESTRO_CLI_NO_ANALYTICS: "1",
       },

@@ -69,6 +69,13 @@
 - 여정이 실패하면 앱을 고친다. 통과시키려고 `apps/mobile/e2e/journeys/`를 고치지 않는다. 약속이 바뀌어 고쳐야 하면 먼저 사용자에게 확인받는다.
 - 규칙은 [장면과 여정 테스트](docs/decisions/scenes-and-journeys.md)를 따른다.
 
+# 앱 검증
+
+- `apps/mobile`, `apps/api`, `apps/web`이 하는 일을 바꾸면 PR을 올리기 전에 그 앱의 `.claude/skills/verify/SKILL.md`를 따른다. 실제로 실행하고, 깨뜨려 보고, 본 것을 PR에 적는 절차다. 여러 앱을 바꿨으면 앱마다 따른다.
+- 세션의 스킬 목록에 `verify`가 없으면 파일을 직접 읽는다. Codex와 self-hosted runner에서 실행하는 세션은 이 스킬을 자동으로 불러오지 못한다.
+- `supabase/`를 바꾸면 그 데이터를 쓰는 앱의 절차를 따른다.
+- `apps/`에 앱을 더하면 그 앱의 `verify` 스킬도 만든다.
+
 # 커밋 정책
 
 - 논리적인 작업 단위를 마칠 때마다 자동으로 커밋한다. 별도 요청을 기다리지 않는다.
