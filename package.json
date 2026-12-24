@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.6",
-    "agent-device": "0.20.5",
+    "agent-device": "0.22.11",
     "lefthook": "2.3.3",
     "supabase": "2.113.0",
     "turbo": "^2.10.8",
