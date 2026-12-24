@@ -241,6 +241,7 @@ export function ChatPanel({
     isFollowingLatest,
     isPositioningQuestion,
     listRef,
+    userScrollStart,
   });
 
   const announcedError = useRef<Error | undefined>(undefined);

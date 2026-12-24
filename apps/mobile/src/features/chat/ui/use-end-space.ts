@@ -25,12 +25,15 @@ export function useEndSpace({
   isFollowingLatest,
   isPositioningQuestion,
   listRef,
+  userScrollStart,
 }: {
   bottomInset: number;
   composerHeight: number;
   isFollowingLatest: boolean;
   isPositioningQuestion: boolean;
   listRef: RefObject<LegendListRef | null>;
+  /** Set while a finger or its momentum moves the list. */
+  userScrollStart: RefObject<number | undefined>;
 }) {
   const [endSpace, setEndSpace] = useState<number>();
   const keyboardHeight = useKeyboardState(({ height, isVisible }) =>
@@ -42,7 +45,7 @@ export function useEndSpace({
   const settle = useEffectEvent(() => {
     const list = listRef.current;
 
-    if (list && isFollowingLatest) {
+    if (list && isFollowingLatest && userScrollStart.current === undefined) {
       list.scrollToEnd({ animated: false }).catch(() => undefined);
     }
   });

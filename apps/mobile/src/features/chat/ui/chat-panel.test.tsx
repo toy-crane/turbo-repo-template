@@ -1014,6 +1014,14 @@ describe("ChatPanel", () => {
     expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
     expect(mockScrollToEnd).toHaveBeenCalledWith({ animated: false });
 
+    // A finger on the list is never fought, even before it counts as leaving.
+    await act(() =>
+      list().onScrollBeginDrag({ nativeEvent: { contentOffset: { y: 0 } } })
+    );
+    await reportEndSpace(600);
+    await act(() => jest.advanceTimersByTime(100));
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
+
     await reportEndSpace(92);
     expect(list().maintainScrollAtEnd).toEqual({
       animated: false,
